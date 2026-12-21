@@ -1,12 +1,3 @@
-"""
-cliquette - strength check of the custom fork brake tab (fork_tab_custom.dxf) and of the left blade around it.
-
-    python3 fork_tab_strength.py
-
-Hand calculation (beam / plate formulas), not FEA. Geometry comes from fork_unicrown.py, so re-run after changing that.
-Units: N, mm, MPa. Frame (b, h): b = behind the left blade's axis, h = up the blade from the axle. Flat part frame (x, y):
-x along the brazing edge (top -> bottom), y = away from the blade, y = 0 is the edge as cut.
-"""
 import contextlib
 import io
 import math
@@ -16,55 +7,52 @@ os.environ["FORK_NO_OUTPUT"] = "1"
 with contextlib.redirect_stdout(io.StringIO()):
     import fork_unicrown as fk
 
-# ============================== ASSUMPTIONS ==============================
 g = 9.81
-tyre_r = fk.tyre_radius                # 351
-pad_radius = 71.0                      # ASSUMED effective pad radius on a 160 rotor (80 - half of a ~17 mm pad track)
-total_mass = 75.0                      # rider + bike + luggage, kg (owner figure, 21/12)
-iso_arm = 368.0                        # ISO 4210-6 5.6: torque arm for 700c (read from the TBIS 4210-6 adoption, not the ISO text itself)
-CASES = [                              # (name, braking force at the tyre N, vertical load on the front wheel N)
+tyre_r = fk.tyre_radius
+pad_radius = 71.0
+total_mass = 75.0
+iso_arm = 368.0
+CASES = [
     ("ISO 4210-6 static brake torque test: 1000 N on a 368 mm arm, 1 min, no cracks", 1000.0 * iso_arm / tyre_r, 0.0),
     ("ISO 4210-6 brake mount fatigue: 600 N on the arm x 12000 cycles (about one hard stop each)", 600.0 * iso_arm / tyre_r, 0.0),
     ("hard stop 0.6 g, %.0f kg (about where a bike pitches over)" % total_mass, 0.6 * total_mass * g, total_mass * g),
     ("hard stop 0.7 g, %.0f kg (upper end of measured pitch-over)" % total_mass, 0.7 * total_mass * g, total_mass * g),
     ("extreme: 1.0 g, %.0f kg, all weight on the front" % total_mass, 1.0 * total_mass * g, total_mass * g),
 ]
-MATERIALS = {                          # typical yield / tensile after brazing heat, MPa (handbook values, not a certificate)
+MATERIALS = {
     "mild steel S235": (235.0, 360.0),
     "stainless 304": (210.0, 520.0),
     "4130 / 25CrMo4, normalised": (435.0, 670.0),
 }
-blade_yield = 700.0                    # Columbus catalogue, Cromor (25CrMo4 cold drawn) as supplied. The "Disc" blade family's steel is NOT confirmed
-blade_yield_brazed = 430.0             # ASSUMED next to a brass braze (normalised 4130 handbook range 360-460). Less loss with silver
-braze_shear = 200.0                    # ASSUMED brass or 56 % silver fillet, shear strength (handbook order of magnitude)
-boss_radius = 6.5                      # adapter / bolt head clamps the ear inside this radius: no section checked closer to a hole
-wall_at_tab = 0.9                      # blade wall where the tab sits (1.2 only in the top ~64 mm of the leg)
+blade_yield = 700.0
+blade_yield_brazed = 430.0
+braze_shear = 200.0
+boss_radius = 6.5
+wall_at_tab = 0.9
 wall_at_bend = 1.2
 
 t = fk.tab_thickness
 ex = fk._ex
 ey = (-ex[1], ex[0])
-vec = lambda v: (v[0] * ex[0] + v[1] * ex[1], v[0] * ey[0] + v[1] * ey[1])      # (b, h) vector -> (x, y)
+vec = lambda v: (v[0] * ex[0] + v[1] * ex[1], v[0] * ey[0] + v[1] * ey[1])
 cross = lambda a, c: a[0] * c[1] - a[1] * c[0]
 
-# ============================== GEOMETRY ==============================
 poly = [fk.ctab_xy(q) for q in fk.ctab_poly]
-holes = [fk.ctab_xy(q) for q in fk.is_holes]            # lower, upper
+holes = [fk.ctab_xy(q) for q in fk.is_holes]
 hole_r = fk.ctab_hole_dia / 2.0
-# pad centre: mid-height between the post mount bolts, on the pad radius, then swung with the mount
 _h = fk.pm_low + fk.pm_spacing / 2.0
 pad_bh = fk.swing(math.sqrt(pad_radius ** 2 - _h ** 2), _h)
 pad_xy = fk.ctab_xy(pad_bh)
 _r = math.hypot(*pad_bh)
-dir_bh = (-pad_bh[1] / _r, pad_bh[0] / _r)             # force on the caliper: the way the rotor moves there (wheel rolling forward)
+dir_bh = (-pad_bh[1] / _r, pad_bh[0] / _r)
 dir_xy = vec(dir_bh)
 rotor_mid_x = fk.rotor_mid_x
-e_out = (fk.tab_face_x + t / 2.0) - rotor_mid_x         # pad force acts in the rotor plane, this far inboard of the tab's mid-plane
-share_left = (fk.s_drop + rotor_mid_x) / (2 * fk.s_drop)   # part of the pad force's axle reaction taken by the left dropout
-gamma = math.radians(90.0 - fk.head_angle) + fk.alpha   # blade axis to vertical, side view
+e_out = (fk.tab_face_x + t / 2.0) - rotor_mid_x
+share_left = (fk.s_drop + rotor_mid_x) / (2 * fk.s_drop)
+gamma = math.radians(90.0 - fk.head_angle) + fk.alpha
 
 
-def intervals(y, cut_holes=True):                                       # material along the cut line at height y: [(x0, x1), ...], holes removed
+def intervals(y, cut_holes=True):
     xs = []
     n = len(poly)
     for i in range(n):
@@ -94,10 +82,9 @@ def tube_Z(D, wall):
 
 def analyse(F_brake, N_front):
     R = {}
-    T = F_brake * tyre_r                                # brake torque, N mm
-    F = T / pad_radius                                  # force on the caliper
+    T = F_brake * tyre_r
+    F = T / pad_radius
     Fv = (F * dir_xy[0], F * dir_xy[1])
-    # ---- two bolts: half each + a couple for the moment about the middle of the bolts ----
     G = ((holes[0][0] + holes[1][0]) / 2.0, (holes[0][1] + holes[1][1]) / 2.0)
     M_G = cross((pad_xy[0] - G[0], pad_xy[1] - G[1]), Fv)
     J = sum((q[0] - G[0]) ** 2 + (q[1] - G[1]) ** 2 for q in holes)
@@ -105,9 +92,8 @@ def analyse(F_brake, N_front):
     assert abs(sum(b[0] for b in bolts) - Fv[0]) < 1e-6 and abs(sum(cross(q, b) for q, b in zip(holes, bolts)) - cross(pad_xy, Fv)) < 1e-3
     R.update(T=T, F=F, bolts=bolts, bolt_mag=[math.hypot(*b) for b in bolts])
     Fmax = max(R["bolt_mag"])
-    R["bearing"] = Fmax / (6.0 * t)                     # M6 shank on the hole wall
-    R["ear_net"] = Fmax / (2 * (fk.ctab_ear_radius - hole_r) * t)   # tension across the ear either side of the hole
-    # ---- sections through the plate, parallel to the brazing edge ----
+    R["bearing"] = Fmax / (6.0 * t)
+    R["ear_net"] = Fmax / (2 * (fk.ctab_ear_radius - hole_r) * t)
     worst = None
     rows = []
     y = fk.ctab_file_margin
@@ -120,28 +106,27 @@ def analyse(F_brake, N_front):
             xc = (a + b) / 2.0
             if len(iv) == 1:
                 mine = [k for k in (0, 1) if holes[k][1] > y]
-            else:                                       # two legs: each carries the bolt above it
+            else:
                 mine = [k for k in (0, 1) if holes[k][1] > y and min(iv, key=lambda q: abs((q[0] + q[1]) / 2 - holes[k][0])) == (a, b)]
             if not mine or any(holes[k][1] - y < boss_radius for k in ((0, 1) if len(iv) == 1 else mine)):
                 continue
             Nf = sum(bolts[k][1] for k in mine)
             Vf = sum(bolts[k][0] for k in mine)
             Mi = sum((holes[k][0] - xc) * bolts[k][1] - (holes[k][1] - y) * bolts[k][0] for k in mine)
-            Mo = e_out * abs(Nf)                         # plate bending: in-plane force acting e_out away from the plate's mid-plane
+            Mo = e_out * abs(Nf)
             A = w * t
             s_in = abs(Nf) / A + 6 * abs(Mi) / (t * w * w)
             s_out = 6 * Mo / (w * t * t)
             tau = 1.5 * abs(Vf) / A
             vm = math.sqrt((s_in + s_out) ** 2 + 3 * tau ** 2)
-            hinge = Mo / (w * t * t / 4.0)              # stress at which the whole thickness yields in plate bending (plastic hinge)
+            hinge = Mo / (w * t * t / 4.0)
             row = dict(y=y, w=w, legs=len(iv), bolts=mine, N=Nf, V=Vf, Mi=Mi, s_in=s_in, s_out=s_out, tau=tau, vm=vm, hinge=hinge)
             rows.append(row)
             if worst is None or vm > worst["vm"]:
                 worst = row
         y += 0.5
     R.update(worst=worst, rows=rows)
-    # ---- each ear on its own: the bolt's load spreads at 45 degrees from the clamped boss towards the blade ----
-    P_twist = e_out * abs(Fv[0]) / abs(holes[0][0] - holes[1][0])      # along-edge force x offset, reacted as -+ out-of-plane force at the two bolts
+    P_twist = e_out * abs(Fv[0]) / abs(holes[0][0] - holes[1][0])
     ears = []
     for k in (0, 1):
         best = None
@@ -157,7 +142,6 @@ def analyse(F_brake, N_front):
             d += 0.5
         ears.append(best)
     R.update(ears=ears, P_twist=P_twist)
-    # ---- joint to the blade: plate section at the filed line, mid-way through the bevel ----
     yj = fk.ctab_file_margin + 2.0
     (a, b), = intervals(yj)
     L = b - a
@@ -167,20 +151,19 @@ def analyse(F_brake, N_front):
     R["joint"] = dict(L=L, N=Nf, V=Vf, Mi=Mi, sigma=abs(Nf) / (L * t) + 6 * abs(Mi) / (t * L * L), s_out=6 * e_out * abs(Nf) / (L * t * t), tau=abs(Vf) / (L * t),
                       punch=F / ((2 * L + 2 * t) * wall_at_tab), twist_tau=3 * e_out * abs(Vf) / (L * t * t),
                       torsion=(fk.s + pad_bh[1] * math.tan(fk.sg) - rotor_mid_x) * abs(Nf))
-    # ---- left blade as a beam, side view ----
-    Gb = (F_brake * math.cos(gamma) - N_front * math.sin(gamma), F_brake * math.sin(gamma) + N_front * math.cos(gamma))   # ground force in (b, h)
+    Gb = (F_brake * math.cos(gamma) - N_front * math.sin(gamma), F_brake * math.sin(gamma) + N_front * math.cos(gamma))
     Fc = (F * dir_bh[0], F * dir_bh[1])
     FL = (0.5 * Gb[0] - share_left * Fc[0], 0.5 * Gb[1] - share_left * Fc[1])
     FR = (0.5 * Gb[0] - (1 - share_left) * Fc[0], 0.5 * Gb[1] - (1 - share_left) * Fc[1])
     contact = (tyre_r * math.sin(gamma), -tyre_r * math.cos(gamma))
-    assert abs(cross(pad_bh, Fc) - cross(contact, Gb)) < 1e-3 * max(T, 1)     # wheel in balance: pad torque = tyre torque, same sense
+    assert abs(cross(pad_bh, Fc) - cross(contact, Gb)) < 1e-3 * max(T, 1)
     out = []
     for name, hs in (("just above the tab", fk.ctab_h[1]), ("mid leg, full diameter", fk.v_tangent - 70.0), ("start of the bend", fk.v_tangent)):
         ML = cross((0.0, -hs), FL) + (cross((pad_bh[0], pad_bh[1] - hs), Fc) if hs > fk.ctab_h[0] + 1 else 0.0)
         MR = cross((0.0, -hs), FR)
         assert abs(ML + MR - cross((contact[0], contact[1] - hs), Gb)) < 1e-3 * max(T, 1) or hs <= fk.ctab_h[0] + 1
         D = fk.blade_dia(hs / math.cos(fk.sg))
-        wall = wall_at_bend if hs > fk.v_tangent - 60 else wall_at_tab     # 1.2 only in the top ~64 mm of the leg (200 from the bend end)
+        wall = wall_at_bend if hs > fk.v_tangent - 60 else wall_at_tab
         Z = tube_Z(D, wall)
         out.append(dict(name=name, h=hs, D=D, wall=wall, ML=ML, MR=MR, sL=abs(ML) / Z, sR=abs(MR) / Z))
     R.update(blade=out, FL=FL, FR=FR)

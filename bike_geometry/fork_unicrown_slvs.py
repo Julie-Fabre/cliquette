@@ -1,13 +1,3 @@
-"""
-cliquette - the unicrown fork rebuilt as a native SolveSpace model.
-
-    python3 fork_unicrown_slvs.py        -> writes fork_unicrown.slvs (open it in SolveSpace 3.x)
-
-Same numbers as fork_unicrown.py (it imports them), so change the parameters there and run this again.
-Every part is a real SolveSpace sketch + extrude / lathe / revolve group. Parts are combined as "assemble", so
-the blades are NOT mitered to the steerer here (they run into it); FreeCAD does the exact miter and the clearances.
-Coordinates as in fork_unicrown.py: z = steerer axis (0 at the crown race seat), y = forward, x = left / right.
-"""
 import contextlib
 import io
 import math
@@ -21,13 +11,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 blade_wall = 0.9
 steerer_wall = fk.steerer_base_wall
 
-# ---------- small vector helpers ----------
 add = lambda a, b: (a[0] + b[0], a[1] + b[1], a[2] + b[2])
 mul = lambda a, k: (a[0] * k, a[1] * k, a[2] * k)
 crs = lambda a, b: (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
 
 
-def quat(u, v):                                       # quaternion of the frame (u, v, u x v)
+def quat(u, v):
     n = crs(u, v)
     m = [[u[0], v[0], n[0]], [u[1], v[1], n[1]], [u[2], v[2], n[2]]]
     tr = m[0][0] + m[1][1] + m[2][2]
@@ -44,11 +33,10 @@ def quat(u, v):                                       # quaternion of the frame 
     return ((m[1][0] - m[0][1]) / S, (m[0][2] + m[2][0]) / S, (m[1][2] + m[2][1]) / S, 0.25 * S)
 
 
-# ---------- SolveSpace file writer ----------
 class Slvs:
     def __init__(self):
         self.groups, self.params, self.requests = [], [], []
-        self.ng, self.nr = 2, 3                        # group 1 = #references, group 2 = datum points; requests 1-3 = reference planes
+        self.ng, self.nr = 2, 3
         self.first_solid = True
         self.groups.append(dict(h=1, type=5000, name="#references"))
         self.groups.append(dict(h=2, type=5000, name="datum-points", order=1))
@@ -65,7 +53,7 @@ class Slvs:
             self.params.append(((h << 16) | i, val))
         return h
 
-    def datum(self, p):                                # 3D point -> entity handle to use as a workplane origin
+    def datum(self, p):
         return self._req(101, 2, [(0x10, p[0]), (0x11, p[1]), (0x12, p[2])], construction=1) << 16
 
     def sketch(self, name, origin, u, v):
@@ -84,7 +72,7 @@ class Slvs:
     def circle(self, g, c, r):
         return self._req(400, g, [(0x10, c[0]), (0x11, c[1]), (0x40, r)], 0x80000000 | (g << 16))
 
-    def arc(self, g, c, start, end):                   # counter-clockwise from start to end
+    def arc(self, g, c, start, end):
         return self._req(500, g, [(0x10, c[0]), (0x11, c[1]), (0x13, start[0]), (0x14, start[1]), (0x16, end[0]), (0x17, end[1])], 0x80000000 | (g << 16))
 
     def _solid(self, d, colour):
@@ -97,14 +85,14 @@ class Slvs:
     def extrude(self, name, g, vec, colour):
         h = self._solid(dict(type=5100, name=name, opA=g, subtype=7000, entityB=0x80000000 | (g << 16)), colour)
         for i in range(3):
-            self.params.append((0x80000000 | (h << 16) | i, vec[i] / 2.0))     # SolveSpace stores half of a one-sided extrusion
+            self.params.append((0x80000000 | (h << 16) | i, vec[i] / 2.0))
 
     def lathe(self, name, g, axis_line, colour):
         self._solid(dict(type=5101, name=name, opA=g, origin=(axis_line << 16) | 1, entityB=axis_line << 16), colour)
 
     def revolve(self, name, g, axis_line, angle, point, direction, colour, two_sided=False):
         h = self._solid(dict(type=5102, name=name, opA=g, valA=2.0, subtype=7001 if two_sided else 7000, origin=(axis_line << 16) | 1, entityB=axis_line << 16), colour)
-        stored = angle / 2.0 if two_sided else angle / 4.0      # measured with solvespace-cli 3.3: sweep = 4 x stored (one-sided), +-2 x stored (two-sided)
+        stored = angle / 2.0 if two_sided else angle / 4.0
         for i, val in enumerate(tuple(point) + (stored,) + tuple(direction)):
             self.params.append((0x80000000 | (h << 16) | i, val))
 
@@ -154,10 +142,10 @@ def build(parts=None):
     S = Slvs()
     want = lambda name: parts is None or name in parts
     ex, ey, ez = (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)
-    A = (0.0, fk.rake, -fk.axle_to_crown)             # axle centre
+    A = (0.0, fk.rake, -fk.axle_to_crown)
     ca, sa = math.cos(fk.alpha), math.sin(fk.alpha)
-    ew = (0.0, -sa, ca)                                # up the blade plane
-    nb = (0.0, -ca, -sa)                               # behind the blade plane
+    ew = (0.0, -sa, ca)
+    nb = (0.0, -ca, -sa)
     cs, ss = math.cos(fk.sg), math.sin(fk.sg)
     grey, steel, gold, black, red, orange, silver = 0x00737373, 0x00d1c2b8, 0x008cc7d9, 0x00262626, 0x002222cc, 0x001e69d2, 0x00d1cccc
 
@@ -171,7 +159,6 @@ def build(parts=None):
     for side, sx in (("right", 1.0), ("left", -1.0)):
         if not want("blade-" + side):
             continue
-        # leg: a tapered tube, lathed about its own leaning axis. Sketch lies in the blade plane (u = x, v = up the blade).
         g = S.sketch("blade-%s-leg-profile" % side, A, ex, ew)
         axis = lambda t: (sx * (fk.s + t * ss), t * cs)
         out = (sx * cs, -ss)
@@ -181,7 +168,6 @@ def build(parts=None):
         S.poly(g, [off(t0, r0), off(t1, r1), off(t2, r1), off(t2, r1 - blade_wall), off(t1, r1 - blade_wall), off(t0, r0 - blade_wall)])
         ax = S.line(g, axis(t0 - 30), axis(t2 + 30), construction=1)
         S.lathe("blade-%s-leg" % side, g, ax, steel)
-        # bend: the tube's ring section at the top of the leg, revolved about the bend centre
         E = add(A, add(mul(ex, axis(t2)[0]), mul(ew, axis(t2)[1])))
         inward = add(mul(ex, -sx * cs), mul(ew, ss))
         g = S.sketch("blade-%s-bend-section" % side, E, nb, inward)
@@ -204,7 +190,7 @@ def build(parts=None):
                 S.line(g, sg_[1], sg_[2])
             elif sg_[0] == "arc":
                 S.arc(g, sg_[1], sg_[2], sg_[3])
-            else:                                      # the scallop runs clockwise in the outline
+            else:
                 S.arc(g, sg_[1], sg_[3], sg_[2])
         for q in fk.is_holes:
             S.circle(g, q, fk.ctab_hole_dia / 2.0)
@@ -247,7 +233,7 @@ def build(parts=None):
     return S
 
 
-BEND_SIGN = -1.0       # set by testing with solvespace-cli: the bend must curl in towards the steerer
+BEND_SIGN = -1.0
 GUARD_ANGLE = math.radians(70.0)
 
 if __name__ == "__main__":

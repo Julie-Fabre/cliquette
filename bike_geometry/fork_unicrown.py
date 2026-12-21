@@ -1,139 +1,99 @@
-"""
-cliquette - unicrown fork with straight blades: parametric check model.
-
-Two ways to run it, same numbers either way:
-
-  1. plain python:   python3 fork_unicrown.py
-       prints the cut list + clearances, writes fork_unicrown.png (front + side view)
-
-  2. FreeCAD:        Macro > Macros... > (this file) > Execute   (or File > Open the .py and press the green arrow)
-       builds the 3D model (steerer, blades mitered to it, dropouts, wheel, mudguard, rotor),
-       prints the same numbers + measured 3D clearances in the Report view,
-       saves fork_unicrown.FCStd next to this file
-
-Change the numbers in the PARAMETERS block and run again.
-
-Coordinates: z = steerer axis, up. z = 0 at the crown race seat. y = forward. x = bike left / right.
-The front axle is at (0, rake, -axle_to_crown).
-"""
 import math
 import os
 import sys
 
-# ============================== PARAMETERS ==============================
 
-# --- fixed by the frame ---
-axle_to_crown = 405.0      # crown race seat to axle, along the steerer
-rake = 45.0                # axle offset forward of the steerer axis
-head_angle = 71.8          # only used for trail
-hub_old = 100.0            # front hub over locknut
+axle_to_crown = 405.0
+rake = 45.0
+head_angle = 71.8
+hub_old = 100.0
 tyre_width = 40.0
-tyre_radius = 351.0        # axle to top of tyre (622 / 2 + 40)
+tyre_radius = 351.0
 
-# --- steerer: Paragon MS2024, total length 279 mm (measured) ---
 steerer_total = 279.0
-steerer_below_seat = 50.8  # ASSUMED (2", from the MS2025 description) -> MEASURE: bottom end to crown race seat step
-steerer_base_od = 38.1     # ASSUMED (1.5" stock) -> MEASURE: outside diameter below the crown race seat
-steerer_above_needed = 187.0   # 12 lower cup + 130 head tube + 8 upper + 40 stem - 3
+steerer_below_seat = 50.8
+steerer_base_od = 38.1
+steerer_above_needed = 187.0
 
-# --- blades: Columbus unicrown, 90 degree bend, 80 mm centreline radius ---
-# Columbus drawing FBRN16U410DSK001: the 410 runs from the tip to the CENTRELINE of the 10 mm stub after the bend
-# (check: 330 leg + 125.7 arc + 10 stub = 465.7 = the 465 straight length on the same drawing).
-# 28.6x440 assumed to be dimensioned the same way (not re-checked).
 BLADES = {
-    #            OD    length  tip OD  straight bit at tip  taper length
     "25.4x410": (25.4, 410.0,  18.0,   0.0,                 140.0),
     "28.6x440": (28.6, 440.0,  18.3,   15.0,                275.0),
 }
 blade = "25.4x410"
 bend_radius = 80.0
-blade_offset = 0.0         # blade centreline outboard of the dropout centre plane (slot the tip off-centre)
-blade_splay = 2.0          # deg, front view: legs lean outward going up (0 = parallel legs)
+blade_offset = 0.0
+blade_splay = 2.0
 
-# --- dropouts: SON SL, 6 mm thick ---
 dropout_thickness = 6.0
-axle_beyond_tip = 23.0     # ESTIMATE from the SJS photo (33 axle to tab end - 10 of tab in the blade) -> MEASURE
+axle_beyond_tip = 23.0
 
-# --- choices ---
-fillet_margin = 4.0        # gap between the crown race seat and the top of the blade joint
-steerer_trim_margin = 3.0  # steerer left below the bottom of the blade joint
-mudguard_gap = 15.0        # tyre to inside of mudguard
+fillet_margin = 4.0
+steerer_trim_margin = 3.0
+mudguard_gap = 15.0
 mudguard_width = 50.0
 mudguard_thickness = 1.0
-mudguard_section_radius = 30.0   # cross-section radius of the mudguard (Berthoud 50 is roughly this)
+mudguard_section_radius = 30.0
 rotor_diameter = 160.0
 rotor_thickness = 2.0
-rotor_seat = 10.35         # dropout inner face to the hub's rotor seat (SRAM: 10.5 +-0.3). The rotor sits OUTBOARD of the seat.
-min_rotor_gap = 2.0        # wanted between rotor and blade
+rotor_seat = 10.35
+min_rotor_gap = 2.0
 
-# --- brake tab: IS (international standard) front, 160 native. Shimano / SRAM numbers via forkcad.app ---
-is_r_low, is_r_high = 49.7, 87.3   # hole radii from the axle; holes 51 apart, 6.2 through
-is_face = 4.0              # tab face the caliper sits on: inboard of the dropout inner face (+1.3 / -0.3)
-tab_thickness = 5.0        # Paragon BK1017
-is_rotation = -12.0         # deg. 0 = hole line parallel to the blade. + = caliper swings back, - = towards the blade. max 24
-tab_reach = (21.0, 32.0)   # BK1017, brazing edge to hole centre for (short ear, tall ear). SCALED FROM A PHOTO, +-2 mm
+is_r_low, is_r_high = 49.7, 87.3
+is_face = 4.0
+tab_thickness = 5.0
+is_rotation = -12.0
+tab_reach = (21.0, 32.0)
 
-# Paragon BK1017 outline, traced from the Firsthand product photo (pixels, y down), scaled by the 51 mm hole spacing. +-2 mm
 TAB_PHOTO = dict(tall_hole=(378, 290), short_hole=(152, 340), base=[(442, 437), (100, 437)],
                  outline=[(100, 437), (442, 437), (432, 350), (412, 285), (395, 265), (378, 260), (360, 270), (356, 300), (345, 345),
                           (215, 382), (192, 357), (175, 322), (152, 312), (130, 322), (120, 350)])
 
-# --- custom laser-cut tab (written to fork_tab_custom.dxf): same holes as above, brazing edge made for THIS fork ---
-tab_kind = "custom"        # which tab the drawing + 3D model show: "custom" or "BK1017"
-ctab_ear_radius = 8.0      # material around each hole
-ctab_hole_dia = 6.2        # plain through holes (the M6 bolts thread into the adapter / caliper)
-ctab_below, ctab_above = 8.0, 12.0   # brazing edge: from this far below the lower hole to this far above the upper hole
-ctab_scallop_radius = 22.0  # concave cut-out between the two ears, tangent to both (lighter). 0 = straight edge. min 17.5 + a bit
-ctab_tail_len = 30.0       # feathered top end: the tab runs on up the blade this far past ctab_above, in one straight taper from the upper ear
-ctab_tail_root = 1.0       # 1 = tail on, 0 = square top end (no tail)
-ctab_file_margin = 4.0     # extra material on the brazing edge, beyond the deepest point of the blade surface -> file to fit.
-                           # 4 covers a real splay of 1 to ~2.7 deg (the dropout / steerer unknowns do not move this edge)
+tab_kind = "custom"
+ctab_ear_radius = 8.0
+ctab_hole_dia = 6.2
+ctab_below, ctab_above = 8.0, 12.0
+ctab_scallop_radius = 22.0
+ctab_tail_len = 30.0
+ctab_tail_root = 1.0
+ctab_file_margin = 4.0
 
-# --- caliper: Hope RX4+ post mount on an IS -> post mount adapter. Post mount 160 front: Shimano / SRAM via forkcad.app ---
-pm_face, pm_low, pm_spacing = 55.9, 6.8, 74.2   # post face plane behind the axle; lower bolt up from the axle; bolt spacing
-caliper_depth = 34.0       # ROUGH: body, from the post faces away from the axle
-caliper_inboard = 19.6     # ROUGH, scaled from Hope's RX4+ drawing (+-3): rotor mid-plane to the spoke side of the body
-caliper_outboard = 25.8    # ROUGH, same drawing: rotor mid-plane to the fork side of the body
+pm_face, pm_low, pm_spacing = 55.9, 6.8, 74.2
+caliper_depth = 34.0
+caliper_inboard = 19.6
+caliper_outboard = 25.8
 
-# --- front wheel: SON 28 6-bolt disc, 100 mm (kstoerz.com freespoke / retailer data, not SON's own drawing) ---
-flange_left_offset = 22.5  # disc side flange, from the hub centre
+flange_left_offset = 22.5
 flange_left_pcd = 59.0
-rim_erd = 597.0            # Ryde Andra (from wheels/spoke_calc.py, unverified)
-spoke_allowance = 2.0      # spoke thickness + heads-out spokes standing proud of the flange
+rim_erd = 597.0
+spoke_allowance = 2.0
 
-# --- lamp + mudguard on a fork with no crown ---
-lamp_hole_below_seat = 18.0   # M6 hole front to back through the steerer, between the blade shoulders
-lamp_boss_proud = 4.0         # flat boss brazed on the front of the steerer
-LAMP_MOUNTS = {"short": (37.0, 40.0), "long": (45.0, 52.0)}   # SON crown mount: crown screw to lamp screw, forward x up
+lamp_hole_below_seat = 18.0
+lamp_boss_proud = 4.0
+LAMP_MOUNTS = {"short": (37.0, 40.0), "long": (45.0, 52.0)}
 lamp_mount = "short"
-lamp_dia, lamp_len, lamp_axis_above_screw = 54.0, 60.0, 35.0  # ASSUMED Ladelux envelope -> MEASURE the lamp
-cup_radius, cup_bottom, cup_height = 26.0, 3.0, 12.0          # EC44/40 lower cup, rough
-steerer_base_wall = 1.6       # ASSUMED -> MEASURE (sets the plug diameter)
-plug_thickness = 4.0          # disc brazed into the steerer end, M5 in the middle for the mudguard
+lamp_dia, lamp_len, lamp_axis_above_screw = 54.0, 60.0, 35.0
+cup_radius, cup_bottom, cup_height = 26.0, 3.0, 12.0
+steerer_base_wall = 1.6
+plug_thickness = 4.0
 
-# --- toe overlap (frame numbers from the README table) ---
-front_centre = 617.8       # BB to front axle, assumed to be the straight-line distance
+front_centre = 617.8
 bb_drop = 76.0
 crank = 170.0
-toe_ahead = 100.0          # ASSUMED -> MEASURE: pedal axle to the front of the shoe
-toe_lateral = 100.0        # ASSUMED -> MEASURE: bike centreline to the inner front corner of the shoe
+toe_ahead = 100.0
+toe_lateral = 100.0
 
-# ============================== GEOMETRY ==============================
 
 D, blade_len, d_tip, tip_straight, taper_len = BLADES[blade]
 R = bend_radius
 r_base = steerer_base_od / 2.0
-s_drop = hub_old / 2.0 + dropout_thickness / 2.0     # dropout centre plane, x
-s = s_drop + blade_offset                             # blade centreline at axle height, x
+s_drop = hub_old / 2.0 + dropout_thickness / 2.0
+s = s_drop + blade_offset
 sg = math.radians(blade_splay)
 
-# The blades lie in a plane through the axle, tilted forward by alpha. In that plane: u = x, w = distance from the axle.
-# Leg: straight line from (s, 0) leaning out by the splay. Bend: radius R, turning in until the centreline meets the
-# steerer surface (u = r_base) at w = v_joint. psi = angle between blade and steerer at the joint, theta = bend used.
 psi = math.radians(55)
 for _ in range(30):
-    half_foot = (D / 2.0) / math.sin(psi)             # half height of the blade footprint on the steerer
-    z_joint = -(fillet_margin + half_foot)            # blade centreline meets the steerer surface here
+    half_foot = (D / 2.0) / math.sin(psi)
+    z_joint = -(fillet_margin + half_foot)
     v_joint = math.hypot(rake, axle_to_crown + z_joint)
     f = lambda q: s + (v_joint - R * math.sin(sg) - R * math.sin(q)) * math.tan(sg) - R * math.cos(sg) + R * math.cos(q) - r_base
     lo, hi = 0.05, math.pi / 2
@@ -141,12 +101,12 @@ for _ in range(30):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if f(mid) > 0 else (lo, mid)
     psi = (lo + hi) / 2
-theta = psi + sg                                      # rad, how much of the 90 degree bend is used
+theta = psi + sg
 z_joint_bottom = z_joint - half_foot
-z_steerer_cut = z_joint_bottom - steerer_trim_margin  # trim the steerer here
-alpha = math.atan2(rake, axle_to_crown + z_joint)     # rad, blade angle to the steerer (side view)
-v_tangent = (v_joint - R * math.sin(sg) - R * math.sin(psi)) / math.cos(sg)   # along the leg: axle level to start of bend
-leg_needed = v_tangent - axle_beyond_tip              # blade tip to start of bend
+z_steerer_cut = z_joint_bottom - steerer_trim_margin
+alpha = math.atan2(rake, axle_to_crown + z_joint)
+v_tangent = (v_joint - R * math.sin(sg) - R * math.sin(psi)) / math.cos(sg)
+leg_needed = v_tangent - axle_beyond_tip
 leg_supplied = blade_len - R
 tip_cut = leg_supplied - leg_needed
 cut_taper = max(0.0, tip_cut - tip_straight)
@@ -154,7 +114,6 @@ d_tip_cut = d_tip + cut_taper * (D - d_tip) / taper_len
 tip_straight_left = max(0.0, tip_straight - max(tip_cut, 0.0))
 taper_left = taper_len - cut_taper
 
-# clearances (analytic; FreeCAD measures the real 3D ones)
 h_cut = axle_to_crown + z_steerer_cut
 y_near = min(r_base, rake)
 tyre_to_steerer = math.hypot(rake - y_near, h_cut) - tyre_radius
@@ -163,7 +122,7 @@ trail = (tyre_radius * math.cos(math.radians(head_angle)) - rake) / math.sin(mat
 steerer_above = steerer_total - steerer_below_seat
 
 
-def blade_dia(tl):                                    # blade OD at distance tl along the leg from axle level
+def blade_dia(tl):
     q = tl - axle_beyond_tip
     if q < tip_straight_left:
         return d_tip_cut
@@ -172,32 +131,30 @@ def blade_dia(tl):                                    # blade OD at distance tl 
     return D
 
 
-def splay_uw(x, tl):                                  # upright blade coordinates -> blade plane, after the splay
+def splay_uw(x, tl):
     return (s + (x - s) * math.cos(sg) + tl * math.sin(sg), -(x - s) * math.sin(sg) + tl * math.cos(sg))
 
 
-# rotor: outer face, and the blade's inner surface where the rotor rim passes it
 rotor_outer_x = hub_old / 2.0 - rotor_seat + rotor_thickness
 _t = rotor_diameter / 2.0
 rotor_gap = s + _t * math.sin(sg) - blade_dia(_t) / 2.0 / math.cos(sg) - rotor_outer_x
 
-# IS tab holes in the blade plane frame: b = behind the blade axis, h = up the blade from the axle
 _c = (is_r_low ** 2 + is_r_high ** 2 - 51.0 ** 2) / (2 * is_r_low * is_r_high)
-_b0 = is_r_low * is_r_high * math.sqrt(1 - _c * _c) / 51.0      # 42.95: both holes this far behind the axle at rotation 0
+_b0 = is_r_low * is_r_high * math.sqrt(1 - _c * _c) / 51.0
 _a_low = math.asin(_b0 / is_r_low) + math.radians(is_rotation)
 _a_high = math.asin(_b0 / is_r_high) + math.radians(is_rotation)
 is_holes = [(is_r_low * math.sin(_a_low), is_r_low * math.cos(_a_low)), (is_r_high * math.sin(_a_high), is_r_high * math.cos(_a_high))]
-is_reach = [b - blade_dia(h) / 2.0 for b, h in is_holes]          # blade back surface to hole centre
-tab_face_x = hub_old / 2.0 - is_face                              # caliper side of the tab
-tab_mid_to_blade = s - (tab_face_x + tab_thickness / 2.0)         # tab mid-plane inboard of the blade centreline
+is_reach = [b - blade_dia(h) / 2.0 for b, h in is_holes]
+tab_face_x = hub_old / 2.0 - is_face
+tab_mid_to_blade = s - (tab_face_x + tab_thickness / 2.0)
 
 
-def swing(b, h):                                      # (behind, up) at rotation 0 -> with the mount rotated by is_rotation
+def swing(b, h):
     r, a = math.hypot(b, h), math.atan2(b, h) + math.radians(is_rotation)
     return (r * math.sin(a), r * math.cos(a))
 
 
-def tab_outline():                                    # BK1017 photo outline, laid on the IS holes: tall ear low, short ear high
+def tab_outline():
     A, B = TAB_PHOTO["tall_hole"], TAB_PHOTO["short_hole"]
     k = 51.0 / math.hypot(B[0] - A[0], B[1] - A[1])
     e1 = ((B[0] - A[0]) * k / 51.0, (B[1] - A[1]) * k / 51.0)
@@ -213,27 +170,25 @@ def tab_outline():                                    # BK1017 photo outline, la
             c2 = ((q[0] - A[0]) * e2[0] + (q[1] - A[1]) * e2[1]) * k
             return (b1 + c1 * f1[0] + c2 * f2[0], h1 + c1 * f1[1] + c2 * f2[1])
         out.append(([m(q) for q in TAB_PHOTO["outline"]], [m(q) for q in TAB_PHOTO["base"]]))
-    return min(out, key=lambda o: sum(q[0] for q in o[1]))   # the way round that puts the brazing edge at the blade
+    return min(out, key=lambda o: sum(q[0] for q in o[1]))
 
 
 tab_pts, tab_base = tab_outline()
-# how far the brazing edge is inside (+) or short of (-) the blade's back surface, at each end
 tab_edge_in = [blade_dia(h) / 2.0 - b for b, h in tab_base]
 
 bk_pts = tab_pts
 
 
-def blade_back(h, x_face):                            # blade's back surface, mm behind the blade axis line, in the plane x = x_face
+def blade_back(h, x_face):
     r = blade_dia(h / math.cos(sg)) / 2.0
     e = (s + h * math.tan(sg) - x_face) * math.cos(sg)
     return math.sqrt(r * r - e * e) if abs(e) < r else 0.0
 
 
-# custom tab: convex outline around the two ears and a straight brazing edge. (b, h) = (behind the blade axis, up the blade)
-ctab_h = (max(is_holes[0][1] - ctab_below, axle_beyond_tip + 3.0), is_holes[1][1] + ctab_above + (ctab_tail_len if ctab_tail_root > 0 else 0.0))        # bottom, top of the brazing edge
-ctab_blade = [(blade_back(h, tab_face_x), blade_back(h, tab_face_x + tab_thickness)) for h in ctab_h]  # blade surface at the (caliper face, outer face)
+ctab_h = (max(is_holes[0][1] - ctab_below, axle_beyond_tip + 3.0), is_holes[1][1] + ctab_above + (ctab_tail_len if ctab_tail_root > 0 else 0.0))
+ctab_blade = [(blade_back(h, tab_face_x), blade_back(h, tab_face_x + tab_thickness)) for h in ctab_h]
 ctab_base = [(min(q) - ctab_file_margin, h) for q, h in zip(ctab_blade, ctab_h)]
-ctab_cover = [tab_face_x - (s + h * math.tan(sg) - blade_dia(h / math.cos(sg)) / 2.0 / math.cos(sg)) for h in ctab_h]   # blade's inner edge inboard of the caliper face
+ctab_cover = [tab_face_x - (s + h * math.tan(sg) - blade_dia(h / math.cos(sg)) / 2.0 / math.cos(sg)) for h in ctab_h]
 
 
 def custom_tab():
@@ -241,7 +196,7 @@ def custom_tab():
     C1, C2 = is_holes
     r = ctab_ear_radius
 
-    def tangent(P, C, left):                          # tangent point on the ear from P; left = ear centre on the left of P -> T
+    def tangent(P, C, left):
         d, a = math.hypot(C[0] - P[0], C[1] - P[1]), math.atan2(P[1] - C[1], P[0] - C[0])
         f = math.acos(r / d)
         for sgn in (1, -1):
@@ -250,20 +205,19 @@ def custom_tab():
                 return T
     tail = []
     Q = P_top
-    if ctab_tail_root > 0:                            # tail: from Q (where the old square end was) down to a thin tip at the top of the edge
+    if ctab_tail_root > 0:
         le = math.hypot(P_top[0] - P_bot[0], P_top[1] - P_bot[1])
         u = ((P_top[0] - P_bot[0]) / le, (P_top[1] - P_bot[1]) / le)
-        no = (u[1], -u[0])                            # away from the blade
-        Q = (P_top[0] + ctab_file_margin * no[0], P_top[1] + ctab_file_margin * no[1])   # blunt tip: just the filing margin high
+        no = (u[1], -u[0])
+        Q = (P_top[0] + ctab_file_margin * no[0], P_top[1] + ctab_file_margin * no[1])
         tail = [("line", Q, P_top)]
     T1a, T2b = tangent(P_bot, C1, True), tangent(Q, C2, False)
     L = math.hypot(C2[0] - C1[0], C2[1] - C1[1])
-    n = ((C2[1] - C1[1]) / L, -(C2[0] - C1[0]) / L)   # outward normal of the edge joining the two ears
+    n = ((C2[1] - C1[1]) / L, -(C2[0] - C1[0]) / L)
     T1b, T2a = (C1[0] + r * n[0], C1[1] + r * n[1]), (C2[0] + r * n[0], C2[1] + r * n[1])
-    # counter-clockwise, seen from the left side of the bike (behind = right, up = up)
     segs = [("line", P_top, P_bot), ("line", P_bot, T1a), ("arc", C1, T1a, T1b), ("line", T1b, T2a), ("arc", C2, T2a, T2b), ("line", T2b, Q)] + tail
     Rs = ctab_scallop_radius
-    if Rs > 0:                                        # scallop circle touches both ear circles from outside: smooth S-curve, no corner
+    if Rs > 0:
         w = math.sqrt((Rs + r) ** 2 - (L / 2.0) ** 2)
         Cs = ((C1[0] + C2[0]) / 2.0 + n[0] * w, (C1[1] + C2[1]) / 2.0 + n[1] * w)
         S1 = (C1[0] + r * (Cs[0] - C1[0]) / (Rs + r), C1[1] + r * (Cs[1] - C1[1]) / (Rs + r))
@@ -273,7 +227,7 @@ def custom_tab():
     for sg_ in segs:
         if sg_[0] == "line":
             poly.append(sg_[1])
-        elif sg_[0] == "scallop":                     # runs clockwise about its own centre
+        elif sg_[0] == "scallop":
             c, a0, a1 = sg_[1], math.atan2(sg_[2][1] - sg_[1][1], sg_[2][0] - sg_[1][0]), math.atan2(sg_[3][1] - sg_[1][1], sg_[3][0] - sg_[1][0])
             if a1 > a0:
                 a1 -= 2 * math.pi
@@ -290,50 +244,46 @@ ctab_segs, ctab_poly = custom_tab()
 _n = len(ctab_poly)
 ctab_convex = all(((ctab_poly[(i + 1) % _n][0] - ctab_poly[i][0]) * (ctab_poly[(i + 2) % _n][1] - ctab_poly[(i + 1) % _n][1])
                    - (ctab_poly[(i + 1) % _n][1] - ctab_poly[i][1]) * (ctab_poly[(i + 2) % _n][0] - ctab_poly[(i + 1) % _n][0])) > -1e-6 for i in range(_n))
-ctab_web = min(q[0] - blade_back(q[1], tab_face_x + tab_thickness) for q in ctab_poly if is_holes[0][1] + 4 < q[1] < is_holes[1][1] - 4 and q[0] > 12)   # narrowest tab left between the cut-out and the blade
+ctab_web = min(q[0] - blade_back(q[1], tab_face_x + tab_thickness) for q in ctab_poly if is_holes[0][1] + 4 < q[1] < is_holes[1][1] - 4 and q[0] > 12)
 ctab_edge_len = math.hypot(ctab_base[1][0] - ctab_base[0][0], ctab_base[1][1] - ctab_base[0][1])
-_ex = ((ctab_base[0][0] - ctab_base[1][0]) / ctab_edge_len, (ctab_base[0][1] - ctab_base[1][1]) / ctab_edge_len)   # along the edge, top -> bottom
+_ex = ((ctab_base[0][0] - ctab_base[1][0]) / ctab_edge_len, (ctab_base[0][1] - ctab_base[1][1]) / ctab_edge_len)
 
 
-def ctab_xy(p):                                       # (b, h) -> flat part coordinates: origin = top of the brazing edge, x along the edge
+def ctab_xy(p):
     d = (p[0] - ctab_base[1][0], p[1] - ctab_base[1][1])
     return (d[0] * _ex[0] + d[1] * _ex[1], -d[0] * _ex[1] + d[1] * _ex[0])
 
 
-ctab_hole_off = [ctab_xy(q)[1] for q in is_holes]                      # hole centre to the brazing edge as cut (lower, upper)
+ctab_hole_off = [ctab_xy(q)[1] for q in is_holes]
 ctab_area = abs(sum(ctab_poly[i][0] * ctab_poly[(i + 1) % _n][1] - ctab_poly[(i + 1) % _n][0] * ctab_poly[i][1] for i in range(_n))) / 2.0
 ctab_mass = (ctab_area - 2 * math.pi * (ctab_hole_dia / 2) ** 2) * tab_thickness * 7.85e-3
-# straight cut edge against the real (slightly curved) blade surface line, worst case over the length
 ctab_edge_dev = max(abs((ctab_base[0][0] + (ctab_base[1][0] - ctab_base[0][0]) * i / 20.0) + ctab_file_margin
                         - min(blade_back(ctab_h[0] + (ctab_h[1] - ctab_h[0]) * i / 20.0, tab_face_x), blade_back(ctab_h[0] + (ctab_h[1] - ctab_h[0]) * i / 20.0, tab_face_x + tab_thickness))) for i in range(21))
 if tab_kind == "custom":
     tab_pts = ctab_poly
 
-# caliper body (box) and post mount bolts, in (behind, up), before the swing
 cal_box = [(pm_face, pm_low + 5), (pm_face + caliper_depth, pm_low + 5), (pm_face + caliper_depth, pm_low + pm_spacing - 5), (pm_face, pm_low + pm_spacing - 5)]
 pm_bolts = [(pm_face, pm_low), (pm_face, pm_low + pm_spacing)]
 rotor_mid_x = rotor_outer_x - rotor_thickness / 2.0
 cal_r_min = min(math.hypot(b, h) for b, h in cal_box + [(pm_face, pm_low + pm_spacing / 2)])
 r_fl, r_rim = flange_left_pcd / 2.0, rim_erd / 2.0
-spoke_x = lambda r: flange_left_offset * (1 - (r - r_fl) / (r_rim - r_fl))      # disc side spokes, distance from the wheel centre plane
+spoke_x = lambda r: flange_left_offset * (1 - (r - r_fl) / (r_rim - r_fl))
 spoke_gap = (rotor_mid_x - caliper_inboard) - (spoke_x(cal_r_min) + spoke_allowance)
 caliper_to_blade = min(b for b, h in [swing(*q) for q in cal_box]) - D / 2.0
 
-# lamp + mudguard
 lamp_fwd, lamp_up = LAMP_MOUNTS[lamp_mount]
 lamp_hole_z = -lamp_hole_below_seat
-lamp_screw = (r_base + lamp_boss_proud + lamp_fwd, lamp_hole_z + lamp_up)     # (y, z)
+lamp_screw = (r_base + lamp_boss_proud + lamp_fwd, lamp_hole_z + lamp_up)
 lamp_axis_z = lamp_screw[1] + lamp_axis_above_screw
 lamp_back_y = lamp_screw[0] - lamp_len / 2.0
 lamp_to_headtube = lamp_back_y - 23.5
-guard_top_at_steerer = math.sqrt(guard_outer ** 2 - rake ** 2) - axle_to_crown   # z of the mudguard's outer skin under the steerer axis
+guard_top_at_steerer = math.sqrt(guard_outer ** 2 - rake ** 2) - axle_to_crown
 guard_spacer = z_steerer_cut - guard_top_at_steerer
 guard_boss_from_axle_deg = math.degrees(math.atan2(rake, axle_to_crown + z_steerer_cut))
 
-# toe overlap, in the horizontal plane at pedal height with the crank forward. Wheel swings about the steering axis.
 ha = math.radians(head_angle)
-fc_h = math.sqrt(front_centre ** 2 - bb_drop ** 2)                    # BB to front axle, horizontal
-pivot_behind_axle = rake / math.sin(ha) - bb_drop / math.tan(ha)      # steering axis at pedal height
+fc_h = math.sqrt(front_centre ** 2 - bb_drop ** 2)
+pivot_behind_axle = rake / math.sin(ha) - bb_drop / math.tan(ha)
 toe_from_pivot = math.hypot(fc_h - pivot_behind_axle - crank - toe_ahead, toe_lateral)
 
 
@@ -399,8 +349,6 @@ except ImportError:
     IN_FREECAD = False
 
 
-# ============================== 2D DRAWING (plain python) ==============================
-
 def draw_png(path):
     import numpy as np
     import matplotlib
@@ -409,14 +357,14 @@ def draw_png(path):
     from matplotlib.patches import Rectangle, Circle, Polygon
 
     ca, sa = math.cos(alpha), math.sin(alpha)
-    zf = lambda v: -axle_to_crown + v * ca            # blade-plane v -> z
-    yf = lambda v: rake - v * sa                      # blade-plane v -> y
+    zf = lambda v: -axle_to_crown + v * ca
+    yf = lambda v: rake - v * sa
 
     dia = blade_dia
 
     vs = np.linspace(axle_beyond_tip, v_tangent, 60)
     ph = np.linspace(0, theta, 40)
-    cu, cv = s - R, v_tangent                         # bend centre
+    cu, cv = s - R, v_tangent
     inner = [(s - dia(v) / 2, v) for v in vs] + [(cu + (R - D / 2) * math.cos(p), cv + (R - D / 2) * math.sin(p)) for p in ph]
     outer = [(s + dia(v) / 2, v) for v in vs] + [(cu + (R + D / 2) * math.cos(p), cv + (R + D / 2) * math.sin(p)) for p in ph]
     outline = [splay_uw(x, tl) for x, tl in inner + outer[::-1]]
@@ -425,13 +373,11 @@ def draw_png(path):
 
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(15, 9))
 
-    # ---------- front view ----------
     for sign in (1, -1):
         a1.add_patch(Polygon([(sign * u, zf(v)) for u, v in outline], closed=True, fc="#c9d6e8", ec="k", lw=1))
         a1.plot([sign * u for u, v in ghost], [zf(v) for u, v in ghost], "k:", lw=1)
         a1.add_patch(Rectangle((sign * s_drop - dropout_thickness / 2, -axle_to_crown - 14), dropout_thickness, 14 + axle_beyond_tip + 10, fc="#888", ec="k", zorder=3))
         a1.plot([sign * splay_uw(s, axle_beyond_tip)[0], sign * splay_uw(s, v_tangent)[0]], [zf(axle_beyond_tip), zf(v_tangent)], "k-.", lw=0.5)
-    # rotor + IS tab, left side of the bike (drawn at -x)
     a1.add_patch(Rectangle((-rotor_outer_x, -axle_to_crown - rotor_diameter / 2), rotor_thickness, rotor_diameter, fc="#999", ec="k", lw=0.5, zorder=2))
     a1.add_patch(Rectangle((-tab_face_x - tab_thickness, zf(is_holes[0][1] - 10)), tab_thickness, (is_holes[1][1] - is_holes[0][1] + 20) * ca, fc="#d2691e", ec="k", lw=0.5, zorder=5))
     a1.text(-rotor_outer_x + 6, -axle_to_crown + 60, "%.1f" % rotor_gap, fontsize=8)
@@ -465,14 +411,13 @@ def draw_png(path):
     a1.set_aspect("equal")
     a1.grid(alpha=0.2)
 
-    # ---------- side view ----------
     a2.add_patch(Rectangle((-r_base, z_steerer_cut), 2 * r_base, -z_steerer_cut, fc="#e8d9b0", ec="k", zorder=4))
     a2.add_patch(Rectangle((-r_base, -steerer_below_seat), 2 * r_base, steerer_below_seat + z_steerer_cut, fc="none", ec="r", ls="--", zorder=4))
     a2.add_patch(Rectangle((-16.5, 0), 33, 8, fc="#e8d9b0", ec="k", zorder=4))
     a2.add_patch(Polygon([(-16.5, 8), (16.5, 8), (14.3, 45), (-14.3, 45)], fc="#e8d9b0", ec="k", zorder=4))
     a2.add_patch(Rectangle((-14.3, 45), 28.6, 35, fc="#e8d9b0", ec="k", zorder=4))
     vv = list(vs) + [v_joint]
-    n = (ca, sa)                                       # normal to the blade axis in the y-z plane
+    n = (ca, sa)
     side = [(yf(v) + n[0] * dia(v) / 2, zf(v) + n[1] * dia(v) / 2) for v in vv] + [(yf(v) - n[0] * dia(v) / 2, zf(v) - n[1] * dia(v) / 2) for v in vv[::-1]]
     a2.add_patch(Polygon(side, closed=True, fc="#c9d6e8", ec="k", lw=1, zorder=3))
     a2.plot([yf(0), yf(v_joint + 40)], [zf(0), zf(v_joint + 40)], "k-.", lw=0.5)
@@ -482,7 +427,7 @@ def draw_png(path):
     a2.plot([rake + guard_outer * math.cos(t) for t in ang], [-axle_to_crown + guard_outer * math.sin(t) for t in ang], color="#b8860b", lw=1.5)
     a2.plot([rake + rotor_diameter / 2 * math.cos(t) for t in np.linspace(0, 2 * math.pi, 100)], [-axle_to_crown + rotor_diameter / 2 * math.sin(t) for t in np.linspace(0, 2 * math.pi, 100)], color="#999", lw=1)
     a2.plot(rake, -axle_to_crown, "ko")
-    back = lambda b, h: (yf(h) - b * ca, zf(h) - b * sa)             # b behind the blade axis, h up the blade
+    back = lambda b, h: (yf(h) - b * ca, zf(h) - b * sa)
     a2.add_patch(Polygon([back(b, h) for b, h in tab_pts], closed=True, fc="#d2691e", ec="k", lw=0.8, zorder=2))
     a2.add_patch(Polygon([back(*swing(b, h)) for b, h in cal_box], closed=True, fc="#cc2222", ec="k", lw=0.8, alpha=0.6, zorder=6))
     for b, h in pm_bolts:
@@ -496,7 +441,7 @@ def draw_png(path):
     a2.plot([0, 0], [z_steerer_cut, guard_top_at_steerer], color="#333", lw=3, zorder=6)
     for b, h in is_holes:
         a2.add_patch(Circle(back(b, h), 3.1, fc="w", ec="k", lw=0.8, zorder=6))
-    kb, kh = 70.0, 50.0                                               # SRAM caliper keep-clear circle, dia 60
+    kb, kh = 70.0, 50.0
     kr, ka = math.hypot(kb, kh), math.atan2(kb, kh) + math.radians(is_rotation)
     a2.add_patch(Circle(back(kr * math.sin(ka), kr * math.cos(ka)), 30, fc="none", ec="#d2691e", ls="--", lw=0.8, zorder=6))
     a2.plot([-30, 30], [0, 0], "r-", lw=1.2, zorder=5)
@@ -516,7 +461,7 @@ def draw_png(path):
     print("wrote", path)
 
 
-def write_dxf(path):                                  # flat part, mm. R12 DXF: lines + arcs (closed outline) + 2 circles
+def write_dxf(path):
     E = []
     for sg_ in ctab_segs:
         if sg_[0] == "line":
@@ -524,7 +469,7 @@ def write_dxf(path):                                  # flat part, mm. R12 DXF: 
             E += ["0", "LINE", "8", "0", "10", "%.4f" % x1, "20", "%.4f" % y1, "30", "0.0", "11", "%.4f" % x2, "21", "%.4f" % y2, "31", "0.0"]
         else:
             c, p0, p1 = ctab_xy(sg_[1]), ctab_xy(sg_[2]), ctab_xy(sg_[3])
-            if sg_[0] == "scallop":                   # DXF arcs are counter-clockwise: swap the ends
+            if sg_[0] == "scallop":
                 p0, p1 = p1, p0
             E += ["0", "ARC", "8", "0", "10", "%.4f" % c[0], "20", "%.4f" % c[1], "30", "0.0", "40", "%.4f" % (ctab_scallop_radius if sg_[0] == "scallop" else ctab_ear_radius),
                   "50", "%.4f" % (math.degrees(math.atan2(p0[1] - c[1], p0[0] - c[0])) % 360), "51", "%.4f" % (math.degrees(math.atan2(p1[1] - c[1], p1[0] - c[0])) % 360)]
@@ -538,7 +483,7 @@ def write_dxf(path):                                  # flat part, mm. R12 DXF: 
     print("wrote %s  (mm; origin = top end of the brazing edge, x along the edge; the axle would be at x %.2f, y %.2f)" % (path, ax[0], ax[1]))
 
 
-def draw_tab_template(path):                          # A4, 1:1. Print at 100 %, cut out, hold against the fork.
+def draw_tab_template(path):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -547,8 +492,8 @@ def draw_tab_template(path):                          # A4, 1:1. Print at 100 %,
     fig = plt.figure(figsize=(210 / 25.4, 297 / 25.4))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set_xlim(0, 210); ax.set_ylim(0, 297); ax.axis("off")
-    ox, oy = 62.0, 150.0                              # axle on the page
-    P = lambda q: (ox + q[0], oy + q[1])              # view from the left side of the bike: behind = right, up the blade = up
+    ox, oy = 62.0, 150.0
+    P = lambda q: (ox + q[0], oy + q[1])
     hs = [axle_beyond_tip + i * (125.0 - axle_beyond_tip) / 40.0 for i in range(41)]
     ax.add_patch(Polygon([P((-blade_dia(h) / 2, h)) for h in hs] + [P((blade_dia(h) / 2, h)) for h in hs[::-1]], closed=True, fc="#dde6f2", ec="#555", lw=0.6))
     ax.plot([ox, ox], [oy - 22, oy + 130], color="#555", lw=0.4, ls="-.")
@@ -570,7 +515,6 @@ def draw_tab_template(path):                          # A4, 1:1. Print at 100 %,
     ax.text(P(ctab_base[1])[0] + 30, P(ctab_base[1])[1] - 8, "%.1f" % ctab_edge_len, fontsize=6.5, color="#06c")
     ax.plot([130, 180], [262, 262], "k-", lw=1.2); ax.plot([130, 130], [259, 265], "k-", lw=1.2); ax.plot([180, 180], [259, 265], "k-", lw=1.2)
     ax.text(155, 265, "50 mm", fontsize=7, ha="center")
-    # the flat part on its own, as in the DXF
     fx, fy = 100.0, 14.0
     F = lambda q: (fx + ctab_xy(q)[0], fy + ctab_xy(q)[1])
     ax.add_patch(Polygon([F(q) for q in ctab_poly], closed=True, fc="none", ec="k", lw=0.8))
@@ -581,8 +525,6 @@ def draw_tab_template(path):                          # A4, 1:1. Print at 100 %,
     print("wrote", path, "and .png")
 
 
-# ============================== 3D MODEL (FreeCAD) ==============================
-
 def build_freecad():
     V = Base.Vector
     doc = App.newDocument("fork_unicrown")
@@ -590,12 +532,11 @@ def build_freecad():
     axle = V(0, rake, -axle_to_crown)
     a_deg, t_deg = math.degrees(alpha), math.degrees(theta)
 
-    def place(sh):                                    # blade plane -> fork coordinates
+    def place(sh):
         sh.rotate(V(0, 0, 0), X, a_deg)
         sh.translate(axle)
         return sh
 
-    # ----- right blade, built upright in the blade plane (x across, z up from the axle) -----
     pieces = []
     v = axle_beyond_tip
     if tip_straight_left > 0:
@@ -617,13 +558,12 @@ def build_freecad():
     dropout_r = Part.makeBox(dropout_thickness, 16, axle_beyond_tip + 10, V(s_drop - dropout_thickness / 2, -8, 0)).fuse(
         Part.makeCylinder(13, dropout_thickness, V(s_drop - dropout_thickness / 2, 0, 0), X))
     for sh in (blade_r, offcut):
-        sh.rotate(V(s, 0, 0), Y, blade_splay)          # splay: lean the top of the leg outward
+        sh.rotate(V(s, 0, 0), Y, blade_splay)
     place(blade_r); place(offcut); place(dropout_r)
 
-    # ----- IS tab + caliper keep-clear zone, left side, built in the same upright frame (behind = -y) -----
     xt = -tab_face_x - tab_thickness
     (b1, h1), (b2, h2) = is_holes
-    pts = [V(xt, -b, h) for b, h in tab_pts]            # custom outline, or the BK1017 one traced from the photo
+    pts = [V(xt, -b, h) for b, h in tab_pts]
     tab = Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(V(tab_thickness, 0, 0))
     for b, h in is_holes:
         tab = tab.cut(Part.makeCylinder(3.1, tab_thickness, V(xt, -b, h), X))
@@ -633,8 +573,7 @@ def build_freecad():
     caliper = Part.Face(Part.makePolygon(cpts + [cpts[0]])).extrude(V(caliper_inboard + caliper_outboard, 0, 0))
     place(tab); place(caliper_zone); place(caliper)
 
-    # ----- steerer -----
-    post = Part.makeCylinder(r_base, 400, V(0, 0, -200), Z)          # only used to miter the blades
+    post = Part.makeCylinder(r_base, 400, V(0, 0, -200), Z)
     steerer = Part.makeCylinder(r_base, -z_steerer_cut, V(0, 0, z_steerer_cut), Z)
     steerer = steerer.fuse(Part.makeCylinder(16.5, 8, V(0, 0, 0), Z))
     steerer = steerer.fuse(Part.makeCone(16.5, 14.3, 37, V(0, 0, 8), Z))
@@ -647,12 +586,10 @@ def build_freecad():
     blade_l = blade_r.mirror(V(0, 0, 0), X)
     dropout_l = dropout_r.mirror(V(0, 0, 0), X)
 
-    # ----- headset + head tube (context) -----
     race = Part.makeCylinder(24, 3, V(0, 0, 0), Z).cut(Part.makeCylinder(16.5, 3, V(0, 0, 0), Z))
     cup = Part.makeCylinder(25, 12, V(0, 0, 3), Z).cut(Part.makeCylinder(17, 12, V(0, 0, 3), Z))
     head_tube = Part.makeCylinder(23.5, 130, V(0, 0, 15), Z).cut(Part.makeCylinder(22, 130, V(0, 0, 15), Z))
 
-    # ----- wheel, mudguard, rotor -----
     tyre = Part.makeTorus(tyre_radius - tyre_width / 2, tyre_width / 2, axle, X)
     rm = mudguard_section_radius
     shell = Part.makeTorus(guard_outer - rm, rm, axle, X).cut(Part.makeTorus(guard_outer - rm, rm - mudguard_thickness, axle, X))
@@ -664,8 +601,8 @@ def build_freecad():
     mudguard = shell.common(ring).common(top)
     hub = Part.makeCylinder(20, hub_old, axle - V(hub_old / 2, 0, 0), X)
     rotor = Part.makeCylinder(rotor_diameter / 2, rotor_thickness, axle + V(-rotor_outer_x, 0, 0), X).cut(
-        Part.makeCylinder(22, rotor_thickness, axle + V(-rotor_outer_x, 0, 0), X))   # sits outboard of the hub's rotor seat
-    spokes = Part.makeCone(r_fl, r_rim, flange_left_offset, axle + V(-flange_left_offset - spoke_allowance, 0, 0), X)   # disc side spoke cone
+        Part.makeCylinder(22, rotor_thickness, axle + V(-rotor_outer_x, 0, 0), X))
+    spokes = Part.makeCone(r_fl, r_rim, flange_left_offset, axle + V(-flange_left_offset - spoke_allowance, 0, 0), X)
     boss = Part.makeCylinder(7, lamp_boss_proud + 3, V(0, r_base - 3, lamp_hole_z), Y)
     m6 = Part.makeCylinder(3, 2 * r_base + 20, V(0, -r_base - 10, lamp_hole_z), Y)
     steerer = steerer.fuse(boss).cut(m6)
@@ -741,7 +678,7 @@ def build_freecad():
     print("tyre side to blades (lateral room for the mudguard): blade inner faces are %.1f mm apart at the tyre's widest radius, mudguard is %.0f wide" % (
         2 * (s + (tyre_radius - tyre_width / 2) * math.sin(sg) - D / 2), mudguard_width))
     print("IS tab holes                 %.2f mm apart" % math.hypot(is_holes[1][0] - is_holes[0][0], is_holes[1][1] - is_holes[0][1]))
-    if tab_kind == "custom":                            # probe lines from the cut brazing edge outwards: the length inside the blade = what to file
+    if tab_kind == "custom":
         for name, k in (("bottom", 0.03), ("middle", 0.5), ("top", 0.97)):
             b0 = ctab_base[0][0] + (ctab_base[1][0] - ctab_base[0][0]) * k
             h0 = ctab_base[0][1] + (ctab_base[1][1] - ctab_base[0][1]) * k
@@ -766,7 +703,7 @@ def build_freecad():
         Gui.SendMsgToActiveView("ViewFit")
 
 
-if os.environ.get("FORK_NO_OUTPUT"):                  # imported by fork_tab_strength.py: numbers only, write nothing
+if os.environ.get("FORK_NO_OUTPUT"):
     pass
 elif IN_FREECAD:
     build_freecad()
