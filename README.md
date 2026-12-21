@@ -151,13 +151,14 @@ bought:
 - [x] Gilles Berthoud mudguards, 700C x 50 mm
 - [x] SON rear light, mudguard mount
 - [x] fork brake tab x 1: custom laser cut, John Steel, acier brut 5 mm, from fork_tab/fork_tab_custom.dxf (ordered 21/12; asked them to change the quantity to 3)
-- [x] spokes + nipples (bike24, ordered 21/12, shipped to France): Sapim Race 2.0/1.8/2.0 black, 264 mm x 38 (rear), 286 mm x 20 (front disc side), 288 mm x 20 (front right side); Sapim Polyax brass nipples 2 mm, black, 14 mm x 80. Check quantities against the order confirmation.
+- [x] spokes + nipples (bike24): Sapim Race 2.0/1.8/2.0 black, 264 mm x 38 (rear), 286 mm x 20 (front disc side), 288 mm x 20 (front right side); Sapim Polyax brass nipples 14 mm x 80
+- [x] rims: 2 x Ryde Andra 321, 36h, 622, disc, black
+- [x] fork blades: Columbus unicrown disc 25.4 x 410 (Framebuilder Supply)
+- [x] crown race: Cane Creek 110 52/33
+- [x] housing covers for the entry / exit holes
 
 still to buy:
-- [ ] fork blades: Columbus unicrown disc 25.4 x 410 ([Framebuilder Supply](https://framebuildersupply.com/products/columbus-unicrown-fork-blades-25-4mm-round-15-5mm-id-tip-1-2-9-wall-length-410), €75.95 the pair + import VAT, no EU seller found). OK to order (light rider only, see the fork section)
-- [ ] crown race: Cane Creek 110 52/33 ([Bike24](https://www.bike24.com/p2213747.html), 16,19 €). Find a 1-1/4" (33 mm) crown race cutter first, or someone who has one
 - [ ] 2 spare brake tabs: asked John Steel to change the order from 1 to 3; if they cannot, order 2 more
-- [ ] housing covers for the entry / exit holes (Framebuilder Supply)
 - [ ] Gebla Rohbox + shift cables
 - [ ] Gebla ShimKit - A22 or A21, after checking the production year on the levers
 - [ ] Hope RX4+ calipers x 2 (mineral oil, red) - after measuring the mount on the left Polydrop insert
@@ -165,7 +166,7 @@ still to buy:
 - [ ] rotors, 160 mm: 6-bolt front, Rohloff 4-bolt rear (+ caliper adapter if needed)
 - [ ] SON fork crown mount for the lamp, short (37 x 40) - confirm once the Ladelux is measured
 - [ ] handlebar (compact drop, 40 cm, 31.8)
-- [ ] wheels: 2 x Ryde Andra 321, 36h, 622, disc, black ([bike24](https://www.bike24.com/p2314895.html), €29.99 each on 21/12), rim tape ~22 mm x 2, inner tubes 700x40 Presta x 2 + spare (rim is tube-only, 6.5 mm valve hole), tyres 700x40 x 2. Tick off whatever was in the bike24 order of 21/12.
+- [ ] wheels, rest: rim tape ~22 mm x 2, inner tubes 700x40 Presta x 2 + spare (6.5 mm valve hole), tyres 700x40 x 2
 - [ ] wheelbuilding tools if missing: spoke key, truing stand, dishing gauge, spoke tension meter (Rohloff min 1000 N, rim max 1400 N)
 - [ ] rust protection spray + straws, paint
 
@@ -206,10 +207,10 @@ seat tube: ream to 27.2 after all brazing, before cutting the slot. File the top
 long notes (all sections, dropped options, the numbers behind this): [fork_tab/fork_notes_full_21-12.md](fork_tab/fork_notes_full_21-12.md)
 
 parts:
-- blades: Columbus unicrown disc, 25.4 round x 410, 1.2/.9 (to order, see shopping status)
+- blades: Columbus unicrown disc, 25.4 round x 410, 1.2/.9 (bought)
 - steerer: Paragon MS2024 tapered 1-1/8 -> 1-1/4, 279 mm total (have it)
 - dropouts: SON SL stainless, 6 mm, 16 mm tab slotted into the blade tip
-- headset: Cane Creek Hellbender, keep it, swap the crown race for the 110-Series 52/33 (BAA0902A-01)
+- headset: Cane Creek Hellbender, keep it, swap the crown race for the 110-Series 52/33 (BAA0902A-01) (bought)
 - brake tab: custom laser cut, [fork_tab/fork_tab_custom.dxf](fork_tab/fork_tab_custom.dxf), paper template [fork_tab_custom.pdf](fork_tab/fork_tab_custom.pdf) (print at 100 %)
 
 cut list (model 21/12):
@@ -260,8 +261,8 @@ models: bike_geometry/fork_unicrown.py (report, drawing, DXF; run inside FreeCAD
 ## wheels
 
 [wheels/spoke_calc.py](./wheels/spoke_calc.py)
-- rims: Ryde Andra 321, 36h, 622, disc, front and rear. Tube-only, max spoke tension 1400 N.
-- spokes: Sapim Race 2.0/1.8/2.0, brass nipples (ordered)
+- rims (bought): Ryde Andra 321, 36h, 622, disc, front and rear. Tube-only, max spoke tension 1400 N.
+- spokes: Sapim Race 2.0/1.8/2.0, brass nipples (bought)
     - rear Rohloff, 2-cross (never 3): 264 mm both sides
     - front SON, 3-cross: 286 mm disc side (left), 288 mm right. Keep them apart.
 - ERD not measured (Ryde 600, SON calculator 601): measure the rim before lacing
