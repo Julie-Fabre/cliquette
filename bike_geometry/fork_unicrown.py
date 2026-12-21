@@ -423,7 +423,7 @@ def draw_png(path):
     ghost_ph = np.linspace(theta, math.pi / 2, 20)
     ghost = [splay_uw(cu + R * math.cos(p), cv + R * math.sin(p)) for p in ghost_ph]
 
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(15, 12.5))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(15, 9))
 
     # ---------- front view ----------
     for sign in (1, -1):
@@ -434,13 +434,12 @@ def draw_png(path):
     # rotor + IS tab, left side of the bike (drawn at -x)
     a1.add_patch(Rectangle((-rotor_outer_x, -axle_to_crown - rotor_diameter / 2), rotor_thickness, rotor_diameter, fc="#999", ec="k", lw=0.5, zorder=2))
     a1.add_patch(Rectangle((-tab_face_x - tab_thickness, zf(is_holes[0][1] - 10)), tab_thickness, (is_holes[1][1] - is_holes[0][1] + 20) * ca, fc="#d2691e", ec="k", lw=0.5, zorder=5))
-    a1.text(-s - 22, zf(is_holes[1][1] + 14), "IS tab", fontsize=8, ha="right", color="#d2691e")
-    a1.text(-rotor_outer_x + 6, -axle_to_crown + 60, "rotor\n%.1f to blade" % rotor_gap, fontsize=8)
+    a1.text(-rotor_outer_x + 6, -axle_to_crown + 60, "%.1f" % rotor_gap, fontsize=8)
     for sign, off in ((-1, flange_left_offset), (1, 25.0)):
         a1.plot([sign * off, 0], [-axle_to_crown + r_fl, -axle_to_crown + r_rim], color="#777", lw=0.8)
     ch = [swing(*q)[1] for q in cal_box]
     a1.add_patch(Rectangle((-rotor_mid_x - caliper_outboard, zf(min(ch))), caliper_inboard + caliper_outboard, (max(ch) - min(ch)) * ca, fc="#cc2222", ec="k", lw=0.5, alpha=0.5, zorder=6))
-    a1.text(-rotor_mid_x + caliper_inboard + 3, zf(max(ch)) + 4, "caliper %.1f to spokes" % spoke_gap, fontsize=7, color="#cc2222")
+    a1.text(-rotor_mid_x + caliper_inboard + 3, zf(max(ch)) + 4, "%.1f" % spoke_gap, fontsize=7, color="#cc2222")
     a1.add_patch(Circle((0, lamp_hole_z), 3, fc="k", zorder=6))
     a1.add_patch(Rectangle((-lamp_dia / 2, lamp_axis_z - lamp_dia / 2), lamp_dia, lamp_dia, fc="#f4e27a", ec="k", lw=0.8, alpha=0.6, zorder=7))
     a1.add_patch(Rectangle((-r_base, -steerer_below_seat), 2 * r_base, steerer_below_seat + z_steerer_cut, fc="none", ec="r", ls="--", zorder=4))
@@ -449,7 +448,6 @@ def draw_png(path):
     a1.add_patch(Polygon([(-16.5, 8), (16.5, 8), (14.3, 45), (-14.3, 45)], fc="#e8d9b0", ec="k", zorder=4))
     a1.add_patch(Rectangle((-14.3, 45), 28.6, 35, fc="#e8d9b0", ec="k", zorder=4))
     a1.plot([-30, 30], [0, 0], "r-", lw=1.2, zorder=5)
-    a1.text(32, 0, "crown race seat (z = 0)", color="r", va="center", fontsize=8)
     zt = -axle_to_crown + tyre_radius
     a1.add_patch(Circle((0, zt - tyre_width / 2), tyre_width / 2, fc="#444", ec="k", zorder=2))
     rm = mudguard_section_radius
@@ -458,11 +456,10 @@ def draw_png(path):
     a1.plot([rm * math.sin(p) for p in gp], [ztop - rm + rm * math.cos(p) for p in gp], color="#b8860b", lw=2.5, zorder=3)
     a1.plot([-hub_old / 2, hub_old / 2], [-axle_to_crown] * 2, "k-", lw=3)
     a1.annotate("", (-s, -axle_to_crown - 25), (s, -axle_to_crown - 25), arrowprops=dict(arrowstyle="<->"))
-    a1.text(0, -axle_to_crown - 33, "%.0f blade centres" % (2 * s), ha="center", fontsize=8)
-    a1.text(s + 20, zf(v_tangent), "start of bend\n(%.0f from tip)" % leg_needed, fontsize=8, va="center")
-    a1.text(r_base + 30, z_joint - 22, "bend cut at %.1f deg" % math.degrees(theta), fontsize=8)
-    a1.text(-r_base - 6, (z_steerer_cut - steerer_below_seat) / 2, "trim", color="r", ha="right", fontsize=8)
-    a1.set_title("front view")
+    a1.text(0, -axle_to_crown - 33, "%.0f" % (2 * s), ha="center", fontsize=8)
+    a1.text(s + 20, zf(v_tangent), "%.0f" % leg_needed, fontsize=8, va="center")
+    a1.text(r_base + 30, z_joint - 22, "%.1f deg" % math.degrees(theta), fontsize=8)
+    a1.set_title("front")
     a1.set_xlim(-140, 190)
     a1.set_ylim(-axle_to_crown - 45, 140)
     a1.set_aspect("equal")
@@ -491,11 +488,9 @@ def draw_png(path):
     for b, h in pm_bolts:
         a2.plot(*back(*swing(b, h)), marker="+", color="k", ms=7, zorder=7)
     cb = back(*swing(pm_face + caliper_depth + 4, pm_low + pm_spacing / 2))
-    a2.text(cb[0] - 4, cb[1], "RX4+\n(rough)", fontsize=7, ha="right", va="center", color="#cc2222")
     a2.plot([-r_base, r_base + lamp_boss_proud], [lamp_hole_z] * 2, "k-", lw=2.5, zorder=7)
     a2.plot([r_base + lamp_boss_proud, lamp_screw[0], lamp_screw[0]], [lamp_hole_z, lamp_hole_z, lamp_screw[1]], color="#555", lw=3, zorder=7)
     a2.add_patch(Rectangle((lamp_back_y, lamp_axis_z - lamp_dia / 2), lamp_len, lamp_dia, fc="#f4e27a", ec="k", lw=0.8, zorder=7))
-    a2.text(lamp_back_y + lamp_len + 4, lamp_axis_z, "Ladelux\n(size assumed)", fontsize=7, va="center")
     a2.add_patch(Rectangle((-cup_radius, cup_bottom), 2 * cup_radius, cup_height, fc="#cc2222", ec="k", lw=0.8, alpha=0.5, zorder=5))
     a2.add_patch(Rectangle((-r_base + steerer_base_wall, z_steerer_cut), 2 * (r_base - steerer_base_wall), plug_thickness, fc="#333", ec="k", lw=0.5, zorder=6))
     a2.plot([0, 0], [z_steerer_cut, guard_top_at_steerer], color="#333", lw=3, zorder=6)
@@ -504,21 +499,19 @@ def draw_png(path):
     kb, kh = 70.0, 50.0                                               # SRAM caliper keep-clear circle, dia 60
     kr, ka = math.hypot(kb, kh), math.atan2(kb, kh) + math.radians(is_rotation)
     a2.add_patch(Circle(back(kr * math.sin(ka), kr * math.cos(ka)), 30, fc="none", ec="#d2691e", ls="--", lw=0.8, zorder=6))
-    a2.text(back(kr * math.sin(ka), kr * math.cos(ka))[0] - 34, back(kr * math.sin(ka), kr * math.cos(ka))[1] + 6, "caliper\nzone", fontsize=7, ha="right", color="#d2691e")
     a2.plot([-30, 30], [0, 0], "r-", lw=1.2, zorder=5)
     a2.annotate("", (0, -axle_to_crown - 12), (rake, -axle_to_crown - 12), arrowprops=dict(arrowstyle="<->"))
-    a2.text(rake / 2, -axle_to_crown - 24, "rake %.0f" % rake, ha="center", fontsize=8)
+    a2.text(rake / 2, -axle_to_crown - 24, "%.0f" % rake, ha="center", fontsize=8)
     a2.annotate("", (-60, 0), (-60, -axle_to_crown), arrowprops=dict(arrowstyle="<->"))
-    a2.text(-64, -axle_to_crown / 2, "axle to crown %.0f" % axle_to_crown, rotation=90, va="center", ha="right", fontsize=8)
+    a2.text(-64, -axle_to_crown / 2, "%.0f" % axle_to_crown, rotation=90, va="center", ha="right", fontsize=8)
     a2.text(yf(v_joint / 2) + 22, zf(v_joint / 2), "%.2f deg" % math.degrees(alpha), fontsize=8)
-    a2.set_title("side view (front of bike to the right)")
+    a2.set_title("side")
     a2.set_xlim(-170, 190)
     a2.set_ylim(-axle_to_crown - 45, 140)
     a2.set_aspect("equal")
     a2.grid(alpha=0.2)
 
-    fig.text(0.08, 0.015, "\n".join(report()), ha="left", va="bottom", family="monospace", fontsize=8)
-    fig.subplots_adjust(bottom=0.29, top=0.96, left=0.04, right=0.98)
+    fig.subplots_adjust(bottom=0.04, top=0.96, left=0.04, right=0.98)
     fig.savefig(path, dpi=130)
     print("wrote", path)
 
@@ -563,35 +556,26 @@ def draw_tab_template(path):                          # A4, 1:1. Print at 100 %,
     ax.add_patch(Polygon([P((-8, 0)), P((8, 0)), P((8, axle_beyond_tip + 10)), P((-8, axle_beyond_tip + 10))], closed=True, fc="#eee", ec="#555", lw=0.6, ls=":"))
     ax.plot([ox - 6, ox + 6], [oy, oy], "k-", lw=0.5); ax.plot([ox, ox], [oy - 6, oy + 6], "k-", lw=0.5)
     ax.text(ox - 16, oy - 4, "axle", fontsize=7, ha="right")
-    ax.text(ox - 15, oy + 112, "blade\n(front of bike\nthis way <-)", fontsize=7, ha="right", va="center")
     for rr in (is_r_low, is_r_high):
         ax.add_patch(Arc((ox, oy), 2 * rr, 2 * rr, theta1=20, theta2=88, color="#999", lw=0.4, ls="--"))
-        ax.text(ox + rr * math.cos(math.radians(22)) + 1, oy + rr * math.sin(math.radians(22)), "R %.1f from the axle" % rr, fontsize=6, color="#777")
+        ax.text(ox + rr * math.cos(math.radians(22)) + 1, oy + rr * math.sin(math.radians(22)), "R %.1f" % rr, fontsize=6, color="#777")
     ax.add_patch(Polygon([P(q) for q in ctab_poly], closed=True, fc="#f3c9a5", ec="k", lw=0.8, alpha=0.75))
     for name, q in zip(("lower", "upper"), is_holes):
         ax.add_patch(Circle(P(q), ctab_hole_dia / 2, fc="w", ec="k", lw=0.8))
         ax.plot([P(q)[0] - 5, P(q)[0] + 5], [P(q)[1]] * 2, "k-", lw=0.3); ax.plot([P(q)[0]] * 2, [P(q)[1] - 5, P(q)[1] + 5], "k-", lw=0.3)
-        ax.text(P(q)[0] + 11, P(q)[1], "%s hole, dia %.1f\n%.1f behind the blade axis\n%.1f up from the axle" % (name, ctab_hole_dia, q[0], q[1]), fontsize=6.5, va="center")
+        ax.text(P(q)[0] + 11, P(q)[1], "dia %.1f" % ctab_hole_dia, fontsize=6.5, va="center")
     ax.plot([P(is_holes[0])[0], P(is_holes[1])[0]], [P(is_holes[0])[1], P(is_holes[1])[1]], color="#b00", lw=0.5)
     ax.text((P(is_holes[0])[0] + P(is_holes[1])[0]) / 2 - 2, (P(is_holes[0])[1] + P(is_holes[1])[1]) / 2, "51.0", fontsize=7, color="#b00", ha="right")
     ax.plot([P(ctab_base[0])[0], P(ctab_base[1])[0]], [P(ctab_base[0])[1], P(ctab_base[1])[1]], color="#06c", lw=1.6)
-    ax.text(P(ctab_base[1])[0] + 30, P(ctab_base[1])[1] - 8, "brazing edge as cut (%.1f long): %.0f mm inside the blade's surface, file to fit" % (ctab_edge_len, ctab_file_margin), fontsize=6.5, color="#06c")
+    ax.text(P(ctab_base[1])[0] + 30, P(ctab_base[1])[1] - 8, "%.1f" % ctab_edge_len, fontsize=6.5, color="#06c")
     ax.plot([130, 180], [262, 262], "k-", lw=1.2); ax.plot([130, 130], [259, 265], "k-", lw=1.2); ax.plot([180, 180], [259, 265], "k-", lw=1.2)
-    ax.text(155, 265, "this bar must measure 50 mm (print at 100 %)", fontsize=7, ha="center")
-    ax.text(15, 287, "cliquette fork: custom IS brake tab, 160 rotor, left blade", fontsize=11, weight="bold")
-    ax.text(15, 281, "1:1, seen from the left side of the bike. Blade %s, splay %.1f deg, IS mount rotated %+.0f deg, tab %.0f mm thick." % (blade, blade_splay, is_rotation, tab_thickness), fontsize=7)
-    ax.text(15, 277, "The caliper sits on the FAR face (wheel side), %.0f mm inboard of the dropout's inner face. The blade is drawn at its widest;" % is_face, fontsize=7)
-    ax.text(15, 273, "the tab sits inboard of the blade's centre, so its edge meets the blade further forward than the blade outline here.", fontsize=7)
-    import textwrap
-    lines = [l for l in report() if l.startswith("CUSTOM") or l.startswith("  ") or l.startswith("IS tab holes")]
-    ax.text(15, 112, "\n".join("\n".join(textwrap.wrap(l, 118, subsequent_indent="      ")) for l in lines), fontsize=6, family="monospace", va="top")
+    ax.text(155, 265, "50 mm", fontsize=7, ha="center")
     # the flat part on its own, as in the DXF
     fx, fy = 100.0, 14.0
     F = lambda q: (fx + ctab_xy(q)[0], fy + ctab_xy(q)[1])
     ax.add_patch(Polygon([F(q) for q in ctab_poly], closed=True, fc="none", ec="k", lw=0.8))
     for q in is_holes:
         ax.add_patch(Circle(F(q), ctab_hole_dia / 2, fc="none", ec="k", lw=0.8))
-    ax.text(15, fy + 20, "the part as in fork_tab_custom.dxf, 1:1\nbrazing edge %.1f mm (bottom side here)\nholes %.1f and %.1f mm above it\nlay the cut part on this to check it" % (ctab_edge_len, ctab_hole_off[1], ctab_hole_off[0]), fontsize=7, va="center")
     fig.savefig(path)
     fig.savefig(os.path.splitext(path)[0] + ".png", dpi=150)
     print("wrote", path, "and .png")

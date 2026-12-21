@@ -163,54 +163,47 @@ still to buy:
 - [ ] Hope RX4+ calipers x 2 (mineral oil, red) - after measuring the mount on the left Polydrop insert
 - [ ] brake hose (~2 m rear + ~1 m front) + Gebla connection sets with road flange nut x 2
 - [ ] rotors, 160 mm: 6-bolt front, Rohloff 4-bolt rear (+ caliper adapter if needed)
-- [ ] SON fork crown mount for the lamp - short or long, once the fork exists
+- [ ] SON fork crown mount for the lamp, short (37 x 40) - confirm once the Ladelux is measured
 - [ ] handlebar (compact drop, 40 cm, 31.8)
 - [ ] wheels: 2 x Ryde Andra 321, 36h, 622, disc, black ([bike24](https://www.bike24.com/p2314895.html), €29.99 each on 21/12), rim tape ~22 mm x 2, inner tubes 700x40 Presta x 2 + spare (rim is tube-only, 6.5 mm valve hole), tyres 700x40 x 2. Tick off whatever was in the bike24 order of 21/12.
 - [ ] wheelbuilding tools if missing: spoke key, truing stand, dishing gauge, spoke tension meter (Rohloff min 1000 N, rim max 1400 N)
 - [ ] rust protection spray + straws, paint
 
 still to finalize:
-- [ ] unicrown fork: 3 measurements still assumed in the model (see pending questions); build the legs at 2 degrees +-0.5 splay; check rotor to left blade, caliper to spokes and toe to mudguard on the real parts
-- [ ] lamp mount + mudguard boss on a fork with no crown
+- [ ] fork: measurements + checks listed in the fork section
 - [ ] rear caliper mount: measure the Polydrop hole spacing (~34 mm = flat mount, ~74 mm = post mount)
 - [ ] front caliper: post mount on the IS tab with an adapter, or flat mount to match the rear
 - [ ] ShimKit version: production year of the levers (2022 onwards = A22, older = A21)
 - [ ] hose type: check what the Hope caliper fittings take
 - [ ] enough coaxial connector sets? 2 needed (crown + front of top tube), optional 3rd at the seatstay bridge
-- [ ] crown mount short or long
 - [ ] tyres: which 700x40
 - [ ] badge, name plate, paintjob
 
-## decisions so far (22/11)
+## decisions
 
-- internal routing: everything internal, in brass guide tubes silver brazed (56%) into the frame, full-length housing / hose inside.
-    - 2 x Rohloff shift cables + rear brake: down tube -> out just before the BB (EBB fills the shell, so ~10 cm exposed under the BB) -> left chainstay. Fit the chainstay guide tubes BEFORE brazing the chainstays. dry-fit first, chainstay is tight.
-    - front brake: inside left fork blade (holes on inner / outer face, not front / back)
-    - dynamo: front wire inside right fork blade (SL contact), exits near the top of the blade. Rear light wire through the TOP tube (not the down tube: the EBB blocks the way to the rear, and under the BB is the wettest spot), no guide tube, rubber grommets: in on the underside near the head tube, out on the underside near the seat cluster -> seatstay bridge -> along the mudguard. Leave a loop between lamp and top tube so the fork turns fully.
-    - Ladelux switch cable (crown -> handlebar) and charging cable stay external: along the front brake hose, under the bar tape.
-    - McMaster (BOUGHT, $100.61): brass tube 1/4" OD, 0.014" wall (0.222" ID), 3 ft [8859K188](https://www.mcmaster.com/8859K188) x 6 + 1 ft [8859K24](https://www.mcmaster.com/8859K24) x 2 to practice, tube sleeve for hand bending [2420A111](https://www.mcmaster.com/2420A111), EPDM grommets for 3/16" hole, 1/16" material thickness [9600K311](https://www.mcmaster.com/9600K311) (pack of 100), black heat shrink 0.25" ID, 1/2 ft lengths [6363K212](https://www.mcmaster.com/6363K212) (pack of 10)
-    - housing covers for entry / exit holes: https://framebuildersupply.com/products/internal-housing-cover-2-10-packs
-- bosses (BOUGHT): all stainless, silver brazed, from Framebuilder Supply
-    - [bottle bosses](https://framebuildersupply.com/products/stainless-steel-water-bottle-bosses-pack-of-10) x 2 packs: 3 cages (2 on DT top + ST, 1 under DT) + 1 in each bridge + 1 under the fork crown for mudguards. 1/4" drill.
-    - [reinforcing stars](https://framebuildersupply.com/products/water-bottle-boss-reinforcing-stars-stainless-steel-pack-of-10) x 1 pack
-    - [eyelet bosses](https://framebuildersupply.com/products/eyelet-bosses-for-m5-bolts-stainless-10-100-packs) x 1 pack (mudguard stays at dropouts)
-    - no rack -> no rack bosses
-- disc brakes: IS tab on the fork, rear mount is already on the left Polydrop insert (check which standard, see calipers below) (custom laser-cut tab, see the fork section), 160 mm rotors. Front = 6-bolt (SON), rear = Rohloff-specific 4-bolt rotor. Fit the tabs with the real hub + rotor + caliper in place.
-- fork: steel, disc, Columbus disc-rated blades, 405 axle-to-crown, 45 rake, SON SL dropouts (wide 16 mm tab, slotted into the blade tip - matches the 16 mm tip of the pre-raked blades) angled forward (disc pushes the axle out of a QR dropout). UNICROWN (decided 18/12): straight blades fillet brazed onto the steerer, no crown, see below.
-- dynamo light + USB phone charging: SON Ladelux (BOUGHT, with accessories). Low beam 150 lux, high beam 200 lux, built-in buffer battery (1200 mAh), 5 W USB charging from a magnetic port on the handlebar switch. Compatible with the SL system. 
-    - headlight: black, standing mount (do not mount upside down), "120 cm wire, connectors separate"
-    - handlebar switch: 40 cm cable (20 cm does not reach from the crown to a drop bar)
-    - charging cable with magnetic connector: 46 cm, USB-C or Apple to match the phone
-    - SON coaxial connector set (male + female, soldered): cut the lamp wire short, one half on the lamp wire, the other on the wire coming up the right fork blade from the SL contact -> lamp unplugs at the crown
-    - rear light (BOUGHT): SON rear light, mudguard mount, black housing / red lens. 2-wire (no frame return, as the Ladelux requires), standlight, comes with 1.9 m of coaxial cable. WIDE profile version (50-60 mm), to match the 50 mm mudguards.
-    - mudguards (BOUGHT): Gilles Berthoud, polished stainless, 700C x 50 mm, short front, with fittings. Rolled edges -> the rear light wire tucks in. Drill for the bridge bosses, the crown boss and the rear light. Bridges + crown boss all at the same distance from the axle (tyre radius ~351 mm + 15-20 mm). Check 50 mm fits between the chainstays at the bridge (dimple the mudguard if tight). Front stay has to bend around the disc caliper.
-    - rear wiring: the lamp's rear light lead is coaxial but only 12 cm. Thread the bare rear light cable through the top tube grommets first, then solder a coaxial connector on at the front (second connector set). ~160 cm crown to mudguard tail by estimate, 190 cm supplied -> measure on the frame before cutting. Optional third connector at the seatstay bridge so the mudguard comes off without pulling the wire.
-    - lamp mount: SON aluminium fork crown mount (for disc forks, holds the lamp upright, bolts into a forward-facing hole at the crown). Short (37 x 40 mm) or long (45 x 52 mm) -> pick once the fork exists, lamp must clear the external lower headset cup.
-- seat tube: ream after all brazing and before cutting the slot (adjustable reamer for 27.2 or a brake cylinder hone). No facing needed, file the top square.
+routing (all internal, brass guide tubes 1/4" silver brazed 56 %, full-length housing / hose inside):
+- 2 Rohloff shift cables + rear brake: down tube -> out just before the BB (~10 cm exposed under it, the EBB fills the shell) -> left chainstay. Fit the chainstay guide tubes BEFORE brazing the chainstays, dry-fit first.
+- front brake: inside the left fork blade, holes on the inner / outer face (not front / back)
+- dynamo front: wire inside the right fork blade (SL contact), out near the top of the blade
+- rear light: through the TOP tube, no guide tube, grommets on the underside near the head tube and near the seat cluster -> seatstay bridge -> along the mudguard. Leave a loop at the lamp so the fork turns fully.
+- Ladelux switch + charging cables stay external, along the front brake hose, under the bar tape
+
+bosses (stainless, silver brazed, 1/4" drill): 3 bottle cages (DT top, ST, under DT) + 1 in each bridge + mudguard mount on the fork; reinforcing stars; M5 eyelets at the dropouts for the mudguard stays. No rack.
+
+brakes: disc, 160 rotors, front 6-bolt (SON), rear Rohloff 4-bolt. Front IS tab on the left blade (see fork). Rear mount is on the left Polydrop insert. Fit tabs with the real hub + rotor + caliper in place.
+
+lights:
+- SON Ladelux, standing mount (not upside down), SON short crown mount. Handlebar switch 40 cm cable, charging cable 46 cm.
+- coaxial connector sets: 1 at the crown (lamp wire to the wire from the right blade), 1 at the front of the top tube for the rear light, optional 3rd at the seatstay bridge
+- rear light: SON, mudguard mount, wide version. Its cable is 1.9 m, ~1.6 m needed: thread it through the top tube first, measure on the frame, then cut and solder the connector at the front.
+
+mudguards: Berthoud 700C x 50. Bridges + fork mount all 15-20 mm above the tyre (tyre radius ~351). Check 50 mm fits between the chainstays, dimple if tight. Front stay bends around the caliper.
+
+seat tube: ream to 27.2 after all brazing, before cutting the slot. File the top square.
 
 ## fork (unicrown, straight blades, no crown)
 
-long notes, dropped options (crowns, straight steerer) and all the numbers behind this: [fork_tab/fork_notes_full_21-12.md](fork_tab/fork_notes_full_21-12.md)
+long notes (all sections, dropped options, the numbers behind this): [fork_tab/fork_notes_full_21-12.md](fork_tab/fork_notes_full_21-12.md)
 
 parts:
 - blades: Columbus unicrown disc, 25.4 round x 410, 1.2/.9 (to order, see shopping status)
@@ -253,32 +246,32 @@ models: bike_geometry/fork_unicrown.py (report, drawing, DXF; run inside FreeCAD
 
 ## brakes, shifting, handlebars
 
-- brakes + shifting: hydraulic, Shimano 105 levers on a Gebla Rohbox (decided). Info: https://gebla.de/Rohbox/Info-Rohbox.html
-    - levers (BOUGHT): Shimano 105 ST-R7020, 2x11 pair (left lever must be the 2x one, with a shift mechanism), from Procycles 43: https://www.procycles43.fr/9529-leviers-shimano-105-st-r7020-2x11v.html (189,90 € the pair on 22/11). Slimmer hood than GRX, suits small / medium hands and a bar with little flare. Being phased out by Shimano - fallback is GRX ST-RX600, same ShimKit.
-    - Rohbox: https://www.sjscycles.co.uk/hub-spares/gebla-rohbox-shiftbox-black44988/ (£194.99). Replaces the Rohloff shift box. Uses standard Shimano road shift cables + housing, not included.
-    - ShimKit: replaces the shifting internals of the levers, shift with the whole brake lever. A22 for levers made 2022 onwards: https://www.sjscycles.co.uk/hub-spares/gebla-rohbox-shimkit-a22-for-shimano-grx810-grx600-grx400-105-str7020/ (£149.99), A21 for older ones. Check the production year on the levers BEFORE ordering the kit. Crown tool helpful, not essential.
-    - ShimKit A fits (per Gebla, https://gebla.de/Rohbox/Info-ShimKit.html): GRX820, GRX810, GRX600, GRX400, Dura-Ace 9020, Ultegra 8020, 105 ST-R7020, 105 ST-R7025. A22 vs A21 = thread on the left lever axle only (right-hand thread from 2022, left-hand before).
-    - calipers: Hope RX4+, MINERAL OIL version (not DOT), red (decided). 4 piston, Hope lists it as compatible with 105 R7020. Comes with hose fittings and 2 sets of pads, no hose. DO NOT order 2 x post mount yet:
-        - rear: the left Polydrop insert already has brake mounts (see images/Dropouts_(spares)_in_dummy_axle.jpeg). Measure the hole spacing: ~34 mm = flat mount -> rear caliper must be the FLAT MOUNT RX4+, and no rear IS tab. ~74 mm = post mount -> post mount caliper bolts straight on.
-        - front: post mount RX4+ (HBSPC77R = post mount / mineral / red, to confirm on the shop page) on the fork IS tab with an adapter - or flat mount on the fork to match the rear.
-        - shops: https://r2-bike.com/HOPE-Caliper-RX4-Postmount-for-Shimano-Campagnolo-Mineral-Oil-red , Westbrook Cycles £90 each https://www.westbrookcycles.co.uk/rx4__complete_post_mount_disc_brake_caliper-5641 (red out of stock 22/11), Gebla 119 € each.
-    - hose: 5 mm Shimano SM-BH90 type (fits the 1/4" guide tubes), ~2 m rear + ~1 m front. Check which hose the Hope caliper fittings take before buying.
-    - lever end of each hose needs the road flange nut, NOT the MTB one (it destroys the lever thread): Gebla connection set with flange nut + pin + olive, 7,90 € each, x 2.
-- handlebars: drop bar, race feel but comfy for touring -> compact (reach ~70-80, drop ~115-125), slight flare. 31.8 clamp. Width 40 cm (shoulders 39.5), measured centre-to-centre at the hoods.
+- levers: Shimano 105 ST-R7020 2x11 (have them). Fallback GRX ST-RX600.
+- [Gebla Rohbox](https://www.sjscycles.co.uk/hub-spares/gebla-rohbox-shiftbox-black44988/) (£194.99) + standard Shimano road shift cables and housing
+- Gebla ShimKit: [A22](https://www.sjscycles.co.uk/hub-spares/gebla-rohbox-shimkit-a22-for-shimano-grx810-grx600-grx400-105-str7020/) (£149.99) for levers made 2022 onwards, A21 for older. Check the production year on the levers BEFORE ordering.
+- calipers: Hope RX4+, mineral oil (not DOT), red. Do not order yet:
+    - rear: measure the hole spacing on the left Polydrop insert. ~34 mm = flat mount caliper, ~74 mm = post mount caliper.
+    - front: post mount on the IS tab with an adapter, or flat mount to match the rear
+    - shops: [r2-bike](https://r2-bike.com/HOPE-Caliper-RX4-Postmount-for-Shimano-Campagnolo-Mineral-Oil-red), [Westbrook](https://www.westbrookcycles.co.uk/rx4__complete_post_mount_disc_brake_caliper-5641) (£90), Gebla (119 €)
+- hose: 5 mm Shimano SM-BH90 type, ~2 m rear + ~1 m front. Check what the Hope fittings take first.
+- lever end of each hose: Gebla connection set with the ROAD flange nut x 2 (the MTB nut destroys the lever thread)
+- handlebar: compact drop (reach 70-80, drop 115-125), slight flare, 31.8, 40 cm centre-to-centre at the hoods
+
+## wheels
+
+[wheels/spoke_calc.py](./wheels/spoke_calc.py)
+- rims: Ryde Andra 321, 36h, 622, disc, front and rear. Tube-only, max spoke tension 1400 N.
+- spokes: Sapim Race 2.0/1.8/2.0, brass nipples (ordered)
+    - rear Rohloff, 2-cross (never 3): 264 mm both sides
+    - front SON, 3-cross: 286 mm disc side (left), 288 mm right. Keep them apart.
+- ERD not measured (Ryde 600, SON calculator 601): measure the rim before lacing
+- Rohloff: check a black support ring sits on each flange BEFORE lacing. Leading spokes heads in, trailing heads out. Min tension 1000 N.
+- check caliper to spokes on the built front wheel. Way out: 180 rotor.
 
 ## to figure out
 
-- wheels: DECIDED 21/12, see [wheels/spoke_calc.py](./wheels/spoke_calc.py)
-    - rim: Ryde Andra 321, 36h, 622, disc (677 g, 21 mm inner, tyres 25-65, max spoke tension 1400 N, axle load 90 kg = ~130 kg rider + bike + luggage, tube-only, angled drilling 8 degrees, no eyelets). Same rim front and rear.
-    - checked and dropped: Andra 30 (830 g, 19 mm inner, fallback if more load), DT Swiss TK 540 (no 36h disc version), Velocity Dyad (tyres up to 38 only), Velocity Cliffhanger (tyres from 45), Astral Leviathan (tyres 25-32), Velocity Atlas (no EU seller), H PLUS SON TB14 (rim brake).
-    - spokes: Sapim Race 2.0/1.8/2.0 (what Rohloff recommends), brass nipples. Rear Rohloff 2-cross (mandatory, never 3): 264 mm both sides. Front SON 3-cross: 286 mm disc side (left), 288 mm right side - keep them apart when lacing.
-    - ERD: rim NOT measured. Ryde says 600 (behaves like the nipple seat diameter), SON's calculator uses 601, real value probably 600-605. The SON calculator ([nabendynamo.de](https://nabendynamo.de/en/service/spoke-length/), has this rim + both hubs) recommends 287/286 left, 289/288 right, 265/264 rear = the lengths ordered. Shops only stock even lengths.
-    - Rohloff: flange support rings come with the hub (standard since 10/2017) - check a black ring sits on each flange BEFORE lacing, they cannot go on afterwards. Leading spokes heads in, trailing spokes heads out. Min spoke tension 1000 N.
-    - SON manual: "the distance between the spokes and brake caliper can be too small in 700c wheels with small rotors" -> check the Hope caliper on the built wheel; a 180 rotor (other adapter on the IS tab) is the way out.
-    - rotors: 160 mm, 6-bolt front, Rohloff 4-bolt rear.
-- dynamo lights (bought, see decisions): crown mount short or long
-- badge? name plate? paintjob?
-- rust protection inside of tubes: extra long straws to put on end of rust protector spray can https://www.amazon.com/Replacement-Straws-Flexible-Plastic-Extension/dp/B09K3T496C?th=1, https://www.youtube.com/watch?v=3Yi6cjuqVHA
+- badge, name plate, paintjob
+- rust protection inside the tubes: spray can + [long straws](https://www.amazon.com/Replacement-Straws-Flexible-Plastic-Extension/dp/B09K3T496C?th=1), [video](https://www.youtube.com/watch?v=3Yi6cjuqVHA)
 
 ## painting inspo
 
