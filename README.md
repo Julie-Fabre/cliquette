@@ -43,7 +43,7 @@ more drawings in [bike_geometry](./bike_geometry), part docs in [parts_docs](./p
     - Chainstays ZON114OV425 x2 (ref 79)
     - HT HT2010 (Paragon, for 44 mm cups)
     - Seatclamp ZSC300
-- Steerer: Steerer, Steel, Tapered 1-1/8" to 1-1/4", 9" Long × 1 (firsthand framebuilding) - NOT used for the crown fork (needs a straight 1-1/8"), spare
+- Steerer: Steerer, Steel, Tapered 1-1/8" to 1-1/4", 9" Long × 1 (firsthand framebuilding) = Paragon MS2024, 372 g. Total length 279 mm (measured 20/12): the "9 inch" is the length above the crown race seat. USED for the unicrown fork, see below
 - Rear dropouts:
     - right side (drive):
         - Polydrop QR. open up: solves belt opening.
@@ -63,7 +63,7 @@ more drawings in [bike_geometry](./bike_geometry), part docs in [parts_docs](./p
 - Gates sprockets and crankset:
     - Gates CDX BLACK Rear Sprocket Rohloff - 20T (78980556)
     - Gates CDX Crank Set Direct Mount Rohloff Beltline - 50t (CDXKGA50DMR170)
-- Wheel: 700, 40mm tire
+- Wheel: 700c / 622, 36 hole, 40 mm tyre. Rim Ryde Andra 321 disc, spokes Sapim Race, Rohloff 2-cross, SON 3-cross (details in decisions below)
 - tube blocks https://www.thingiverse.com/thing:4557823
 - jig bits https://ideas2cycles.com/simple-framebuilding-jig/. more jig ideas: https://theframebuilders.com/bike-jigs/
 
@@ -142,28 +142,33 @@ main triangle:
 - [ ] ream seat tube, then cut the slot
 
 fork:
-- [ ] order: blades + Paris-Brest crown (Framebuilder Supply), 395 mm steerer (Metal Guru), 52/30 crown race BAA0009S (Cane Creek)
-- [ ] build a fork fixture (flat plate + dummy axle)
-- [ ] build the fork: guide tube + dynamo wire holes while the blades are loose, braze, dropouts, forward-facing threaded hole / boss at the crown for the lamp mount, disc tab last
+- [x] model the unicrown fork: [fork_unicrown.py](./bike_geometry/fork_unicrown.py) (re-run with the 3 measurements below before cutting anything)
+- [ ] measure for the model: steerer bottom end to crown race seat step, steerer OD below the seat, SON dropout axle centre to blade tip
+- [ ] order: unicrown blades 25.4 x 410, 52/33 crown race BAA0902A-01 (Cane Creek)
+- [ ] build a fork fixture (flat plate + dummy axle, holds the blades at the rake angle)
+- [ ] build the fork: cut the bends + miter the blades to the steerer, vent holes, guide tube + dynamo wire holes while the blades are loose, fillet braze, crown race seat ring, dropouts, mudguard boss + lamp mount boss, disc tab last
 
 then:
 - [ ] build wheels
 - [ ] rust protection inside the tubes, paint
 - [ ] write up jig setup and chainstay setup here
 
-## shopping status (22/11)
+## shopping status (21/12)
 
 bought:
 - [x] levers: Shimano 105 ST-R7020, 2x11 pair
 - [x] SON Ladelux headlight + accessories (handlebar switch, charging cable, coaxial connectors)
 - [x] internal routing (McMaster): brass guide tube 1/4" OD, 3 ft x 6 + 1 ft x 2 to practice, tube sleeve for hand bending, EPDM grommets (pack of 100), black heat shrink 1/4" ID (pack of 10)
-- [x] ISO disc tab for the fork
 - [x] bosses: bottle bosses, reinforcing stars, eyelet bosses
 - [x] Gilles Berthoud mudguards, 700C x 50 mm
 - [x] SON rear light, mudguard mount
+- [x] fork brake tab x 1: custom laser cut, John Steel, acier brut 5 mm, from fork_tab/fork_tab_custom.dxf (ordered 21/12; asked them to change the quantity to 3)
+- [x] spokes + nipples (bike24, ordered 21/12, shipped to France): Sapim Race 2.0/1.8/2.0 black, 264 mm x 38 (rear), 286 mm x 20 (front disc side), 288 mm x 20 (front right side); Sapim Polyax brass nipples 2 mm, black, 14 mm x 80. Check quantities against the order confirmation.
 
 still to buy:
-- [ ] fork: Columbus pre-raked disc blades + Pacenti Paris-Brest crown (Framebuilder Supply), 395 mm steerer (Metal Guru), 52/30 crown race BAA0009S (Cane Creek)
+- [ ] fork blades: Columbus unicrown disc 25.4 x 410 ([Framebuilder Supply](https://framebuildersupply.com/products/columbus-unicrown-fork-blades-25-4mm-round-15-5mm-id-tip-1-2-9-wall-length-410), €75.95 the pair + import VAT, no EU seller found). OK to order (light rider only, see the fork section)
+- [ ] crown race: Cane Creek 110 52/33 ([Bike24](https://www.bike24.com/p2213747.html), 16,19 €). Find a 1-1/4" (33 mm) crown race cutter first, or someone who has one
+- [ ] 2 spare brake tabs: asked John Steel to change the order from 1 to 3; if they cannot, order 2 more
 - [ ] housing covers for the entry / exit holes (Framebuilder Supply)
 - [ ] Gebla Rohbox + shift cables
 - [ ] Gebla ShimKit - A22 or A21, after checking the production year on the levers
@@ -172,17 +177,20 @@ still to buy:
 - [ ] rotors, 160 mm: 6-bolt front, Rohloff 4-bolt rear (+ caliper adapter if needed)
 - [ ] SON fork crown mount for the lamp - short or long, once the fork exists
 - [ ] handlebar (compact drop, 40 cm, 31.8)
-- [ ] wheels: rims, spokes, tyres
+- [ ] wheels: 2 x Ryde Andra 321, 36h, 622, disc, black ([bike24](https://www.bike24.com/p2314895.html), €29.99 each on 21/12), rim tape ~22 mm x 2, inner tubes 700x40 Presta x 2 + spare (rim is tube-only, 6.5 mm valve hole), tyres 700x40 x 2. Tick off whatever was in the bike24 order of 21/12.
+- [ ] wheelbuilding tools if missing: spoke key, truing stand, dishing gauge, spoke tension meter (Rohloff min 1000 N, rim max 1400 N)
 - [ ] rust protection spray + straws, paint
 
 still to finalize:
+- [ ] unicrown fork: 3 measurements still assumed in the model (see pending questions); build the legs at 2 degrees +-0.5 splay; check rotor to left blade, caliper to spokes and toe to mudguard on the real parts
+- [ ] lamp mount + mudguard boss on a fork with no crown
 - [ ] rear caliper mount: measure the Polydrop hole spacing (~34 mm = flat mount, ~74 mm = post mount)
 - [ ] front caliper: post mount on the IS tab with an adapter, or flat mount to match the rear
 - [ ] ShimKit version: production year of the levers (2022 onwards = A22, older = A21)
 - [ ] hose type: check what the Hope caliper fittings take
 - [ ] enough coaxial connector sets? 2 needed (crown + front of top tube), optional 3rd at the seatstay bridge
 - [ ] crown mount short or long
-- [ ] rims / spokes / tyres
+- [ ] tyres: which 700x40
 - [ ] badge, name plate, paintjob
 
 ## decisions so far (22/11)
@@ -199,8 +207,8 @@ still to finalize:
     - [reinforcing stars](https://framebuildersupply.com/products/water-bottle-boss-reinforcing-stars-stainless-steel-pack-of-10) x 1 pack
     - [eyelet bosses](https://framebuildersupply.com/products/eyelet-bosses-for-m5-bolts-stainless-10-100-packs) x 1 pack (mudguard stays at dropouts)
     - no rack -> no rack bosses
-- disc brakes: IS tab on the fork, rear mount is already on the left Polydrop insert (check which standard, see calipers below) ([ISO tab](https://framebuildersupply.com/products/iso-disc-brake-tab-cast), BOUGHT), 160 mm rotors. Front = 6-bolt (SON), rear = Rohloff-specific 4-bolt rotor. Fit the tabs with the real hub + rotor + caliper in place.
-- fork: steel, disc, Columbus disc-rated blades, 405 axle-to-crown, 45 rake, SON SL dropouts (wide 16 mm tab, slotted into the blade tip - matches the 16 mm tip of the pre-raked blades) angled forward (disc pushes the axle out of a QR dropout). Lugged crown + curved blades + straight 1-1/8" steerer (decided, see below).
+- disc brakes: IS tab on the fork, rear mount is already on the left Polydrop insert (check which standard, see calipers below) (custom laser-cut tab, see the fork section), 160 mm rotors. Front = 6-bolt (SON), rear = Rohloff-specific 4-bolt rotor. Fit the tabs with the real hub + rotor + caliper in place.
+- fork: steel, disc, Columbus disc-rated blades, 405 axle-to-crown, 45 rake, SON SL dropouts (wide 16 mm tab, slotted into the blade tip - matches the 16 mm tip of the pre-raked blades) angled forward (disc pushes the axle out of a QR dropout). UNICROWN (decided 18/12): straight blades fillet brazed onto the steerer, no crown, see below.
 - dynamo light + USB phone charging: SON Ladelux (BOUGHT, with accessories). Low beam 150 lux, high beam 200 lux, built-in buffer battery (1200 mAh), 5 W USB charging from a magnetic port on the handlebar switch. Compatible with the SL system. 
     - headlight: black, standing mount (do not mount upside down), "120 cm wire, connectors separate"
     - handlebar switch: 40 cm cable (20 cm does not reach from the crown to a drop bar)
@@ -212,27 +220,51 @@ still to finalize:
     - lamp mount: SON aluminium fork crown mount (for disc forks, holds the lamp upright, bolts into a forward-facing hole at the crown). Short (37 x 40 mm) or long (45 x 52 mm) -> pick once the fork exists, lamp must clear the external lower headset cup.
 - seat tube: ream after all brazing and before cutting the slot (adjustable reamer for 27.2 or a brake cylinder hone). No facing needed, file the top square.
 
-## pending questions - fork, steerer, cane creek
+## fork (unicrown, straight blades, no crown)
 
-- fork type: DECIDED, crown + curved blades. Tony (Framebuilder Supply, 22/11): crowns are not disc-specific, either Pacenti crown works, pick by the inside width the tyre needs; max rotor 180 mm (160 planned, fine); either 1-1/8" steerer works (just length and cost); no ETA on the steerer restock.
-    - blades: [Columbus pre-raked disc blades](https://framebuildersupply.com/products/columbus-pre-raked-fork-blades-for-disc-28x19-oval-1-2-9-wall-45mm-rake-length-475) (28x19 oval, 1.2/.9, 45 rake, tip 16 mm OD, trim from the top only), $67.75 the pair
-    - crown: [Pacenti Paris-Brest 1-1/8"](https://framebuildersupply.com/products/pacenti-1-1-8-paris-brest-fork-crown-56mm-inside-width-biplane-design), 56 mm inside, 138 g, $43.95, made for the 28x19 oval blades. 56 mm = 50 mm mudguard + 3 mm each side over the 40 mm tyre. The [MTB crown](https://framebuildersupply.com/products/pacenti-mtb-fork-crown-74mm-inside-width-biplane-design) (74 mm, 194 g) only makes sense for 50 mm+ tyres or 60 mm mudguards.
-    - other 1-1/8" crowns for curved oval blades, checked 22/11 (need >= ~54 mm inside for the 40 mm tyre + 50 mm mudguard; crowns with a built-in 5.7 / 7 degree angle are for straight blades, not for the pre-raked ones):
-        - fits as planned, in stock: Paris-Brest 56 mm (above); [Allotec Gravel Bi-Plane 60 mm](https://metal-guru.com/products/allotec-gravel-bi-plane-fork-crown-28-6-x-28-20) (Metal Guru, $25.95, 141 g, fender hole); [Long Shen 60 mm](https://metal-guru.com/products/long-shen-fork-crown-28-6) (Metal Guru, $19.95); Pacenti MTB 74 mm (wider than needed)
-        - fits as planned, out of stock: Framebuilder Supply 60 mm full slope (A22-2), Long Shen Gravel+ 62 mm and ATB 72 mm (Metal Guru)
-        - 50 mm = tyre ok, but mudguard must be 45 mm or dimpled: [Framebuilder Supply full slope](https://framebuildersupply.com/products/1-1-8-fork-crown-full-slope-design-50mm-inside-width) ($21.25, 203 g, in stock), [Metal Guru Bi-Plane](https://metal-guru.com/products/bi-plane-fork-crown-28-6-x-28-20) ($18.75, in stock)
-        - too narrow: Artisan II 47 mm, flat 42 mm, semi-slope 36 mm
-        - Metal Guru lists its sockets as 28x20, the blades are 28x19: same nominal oval, expect the usual squeezing to fit.
-    - blades rarely drop into the crown sockets first try: squeeze the oval in a vise between wood blocks, file the socket if needed, never the blade.
-    - when the crown arrives: measure crown race seat to underside. Tyre top is ~351 mm from the axle, so 405 a-c minus crown height must leave ~20 mm+ for the mudguard.
-    - dropped: unicrown ([Columbus unicrown blades](https://framebuildersupply.com/products/columbus-unicrown-fork-blades-28-6mm-round-15mm-id-tip-1-2-1-wall-length-440) on the tapered steerer i have) - only as a fallback.
-- steerer: straight 1-1/8" (28.6). Need 187 mm above the crown race seat (12 + 130 + 8 + 40 stem - 3) + the depth of the crown, so ~220-230 mm: any of these is long enough. Butted (thick) end goes in the crown, cut from the top.
-    - [Metal Guru, Columbus 28.6 x 395, 2.0/1.55 wall](https://metal-guru.com/products/1-1-8-threadless-steer-28-6-x-395), $25.20, in stock on 22/11 -> buy this one
-    - Framebuilder Supply [350 mm, 2.3/1.55](https://framebuildersupply.com/products/columbus-threadless-1-1-8-28-6-steerer-tube-350-length) and the lightweight 320 mm (2.0/1.2): both sold out, no ETA. Skip the lightweight one anyway (disc + touring load).
-- cane creek headset: the Hellbender lower (EC44/40) wants a 40 mm crown race seat (1.5" steerer). Keep the headset, swap only the crown race:
-    - straight 1-1/8" steerer -> Cane Creek 40-Series 52/30 mm steel crown race, BAA0009S, $13.99, in stock at [canecreek.com](https://www.canecreek.com/products/crown-races) on 22/11 (the alloy 110-Series one, BAA0463A, is out of stock)
-    - CONFIRMED it fits the Hellbender (canecreek.com, 22/11): the EC44/40 lower takes a 52 mm bearing (52 x 40 x 6.5, 36 x 45 degrees), every complete Cane Creek assembly is 36 x 45 except IS47/33 and EC44/33, and Cane Creek states its crown races are interchangeable between headset series. The 52/40 race that came with the headset goes unused.
-    - check the crown race seat on the Pacenti crown: 30.0 mm OD, may need cutting / facing to seat the race.
+long notes, dropped options (crowns, straight steerer) and all the numbers behind this: [fork_tab/fork_notes_full_21-12.md](fork_tab/fork_notes_full_21-12.md)
+
+parts:
+- blades: Columbus unicrown disc, 25.4 round x 410, 1.2/.9 (to order, see shopping status)
+- steerer: Paragon MS2024 tapered 1-1/8 -> 1-1/4, 279 mm total (have it)
+- dropouts: SON SL stainless, 6 mm, 16 mm tab slotted into the blade tip
+- headset: Cane Creek Hellbender, keep it, swap the crown race for the 110-Series 52/33 (BAA0902A-01)
+- brake tab: custom laser cut, [fork_tab/fork_tab_custom.dxf](fork_tab/fork_tab_custom.dxf), paper template [fork_tab_custom.pdf](fork_tab/fork_tab_custom.pdf) (print at 100 %)
+
+cut list (model 21/12):
+- cut 38 mm off each blade tip (tip OD 20, the 16 mm SON tab fits). Leg 292 mm from tip to start of bend.
+- cut the bend at 66 of its 90 degrees, miter to the steerer. Blade joint sits 4 to 32 mm below the crown race seat.
+- trim the steerer bottom to 35 mm below the seat (15.6 mm off). 41 mm spare on top.
+- blades 6.63 degrees to the steerer (side view) = 45 mm rake. Legs lean OUT 2 degrees +-0.5 (front view) = +-2.5 mm at the top of the leg: less and the rotor touches the left blade, more and the tab hangs off the blade.
+- vent holes from each blade into the steerer.
+- after brazing: cut the crown race seat from 33.68 to 33.0 mm (needs a 1-1/4" cutter, find one).
+
+brake tab:
+- mild steel 5 mm, 100 x 43 mm, 2 holes 6.2 at 51.0. Sits on the back of the LEFT blade, 26 to 125 mm up from the axle, pointed end up. Caliper on the wheel-side face, 4 mm inboard of the dropout's inner face.
+- cut 4 mm oversize: file the long edge to the blade, ~4 mm off on the wheel-side face, 7-9 mm on the outer face (bevel). Remove the mill scale first. Fit it with the real hub + rotor + caliper in place.
+- SILVER braze it, not brass (keeps the blade strong where the stress is highest).
+
+lamp + mudguard (no crown):
+- lamp: M6 hole front to back through the steerer, 18 mm below the crown race seat, flat boss on the front. SON short crown mount (37 x 40).
+- mudguard: disc plug brazed into the steerer end, M5 in the middle, ~5 mm spacer, hole in the mudguard ~7 degrees behind the top of the wheel.
+
+measure before cutting, then re-run bike_geometry/fork_unicrown.py:
+- [ ] steerer: bottom end to crown race seat step (assumed 50.8), OD below the seat (assumed 38.1), wall (assumed 1.6)
+- [ ] SON dropout: axle centre to where the blade tip ends (assumed 23)
+- [ ] Ladelux body size (assumed 54 dia x 60)
+- [ ] shoe: front of shoe ahead of the pedal axle and out from the centreline (assumed 100 / 100)
+
+check on the real parts (no model settles these):
+- [ ] rotor to left blade (2.2 mm in the model), before brazing the dropouts
+- [ ] caliper to spokes (-1 +-3 mm in the model), on the built wheel, before brazing the tab. Way out: 180 rotor.
+- [ ] toe to mudguard (-1.6 mm in the model)
+
+fit + strength in short: nothing collides (tightest: mudguard to steerer end 3.7 mm, rotor to left blade 2.2 mm). At 75 kg all-in the tab is fine in mild steel and the left blade has a factor ~1.8 in a hard stop (1.1 next to a brass braze, hence silver). The left blade is light for a disc: this fork is for a light rider, it would probably not pass the ISO brake test.
+
+models: bike_geometry/fork_unicrown.py (report, drawing, DXF; run inside FreeCAD for 3D), fork_tab_strength.py, fork_unicrown.slvs (SolveSpace, written by fork_unicrown_slvs.py).
+
+## brakes, shifting, handlebars
+
 - brakes + shifting: hydraulic, Shimano 105 levers on a Gebla Rohbox (decided). Info: https://gebla.de/Rohbox/Info-Rohbox.html
     - levers (BOUGHT): Shimano 105 ST-R7020, 2x11 pair (left lever must be the 2x one, with a shift mechanism), from Procycles 43: https://www.procycles43.fr/9529-leviers-shimano-105-st-r7020-2x11v.html (189,90 € the pair on 22/11). Slimmer hood than GRX, suits small / medium hands and a bar with little flare. Being phased out by Shimano - fallback is GRX ST-RX600, same ShimKit.
     - Rohbox: https://www.sjscycles.co.uk/hub-spares/gebla-rohbox-shiftbox-black44988/ (£194.99). Replaces the Rohloff shift box. Uses standard Shimano road shift cables + housing, not included.
@@ -248,7 +280,14 @@ still to finalize:
 
 ## to figure out
 
-- wheels : rims (H PLUS SON TB14 is a narrow rim-brake rim -> rather a 36h disc rim, 19-23 mm inner: Ryde Andra 30, DT Swiss TK 540, Velocity Dyad / Cliffhanger), spokes (Sapim Race / DT Competition 2.0/1.8/2.0, Rohloff 2-cross, SON 3-cross), tires
+- wheels: DECIDED 21/12, see [wheels/spoke_calc.py](./wheels/spoke_calc.py)
+    - rim: Ryde Andra 321, 36h, 622, disc (677 g, 21 mm inner, tyres 25-65, max spoke tension 1400 N, axle load 90 kg = ~130 kg rider + bike + luggage, tube-only, angled drilling 8 degrees, no eyelets). Same rim front and rear.
+    - checked and dropped: Andra 30 (830 g, 19 mm inner, fallback if more load), DT Swiss TK 540 (no 36h disc version), Velocity Dyad (tyres up to 38 only), Velocity Cliffhanger (tyres from 45), Astral Leviathan (tyres 25-32), Velocity Atlas (no EU seller), H PLUS SON TB14 (rim brake).
+    - spokes: Sapim Race 2.0/1.8/2.0 (what Rohloff recommends), brass nipples. Rear Rohloff 2-cross (mandatory, never 3): 264 mm both sides. Front SON 3-cross: 286 mm disc side (left), 288 mm right side - keep them apart when lacing.
+    - ERD: rim NOT measured. Ryde says 600 (behaves like the nipple seat diameter), SON's calculator uses 601, real value probably 600-605. The SON calculator ([nabendynamo.de](https://nabendynamo.de/en/service/spoke-length/), has this rim + both hubs) recommends 287/286 left, 289/288 right, 265/264 rear = the lengths ordered. Shops only stock even lengths.
+    - Rohloff: flange support rings come with the hub (standard since 10/2017) - check a black ring sits on each flange BEFORE lacing, they cannot go on afterwards. Leading spokes heads in, trailing spokes heads out. Min spoke tension 1000 N.
+    - SON manual: "the distance between the spokes and brake caliper can be too small in 700c wheels with small rotors" -> check the Hope caliper on the built wheel; a 180 rotor (other adapter on the IS tab) is the way out.
+    - rotors: 160 mm, 6-bolt front, Rohloff 4-bolt rear.
 - dynamo lights (bought, see decisions): crown mount short or long
 - badge? name plate? paintjob?
 - rust protection inside of tubes: extra long straws to put on end of rust protector spray can https://www.amazon.com/Replacement-Straws-Flexible-Plastic-Extension/dp/B09K3T496C?th=1, https://www.youtube.com/watch?v=3Yi6cjuqVHA

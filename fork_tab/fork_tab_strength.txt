@@ -1,0 +1,84 @@
+=== custom brake tab strength, 25.4x410, 5 mm plate ===
+pad force acts at radius 71, at (45.5 behind, 54.5 up) from the axle, pushing 0.77 towards the blade / 0.64 up the blade per unit
+rotor plane is 7.85 mm inboard of the tab's mid-plane; left dropout takes 88 % of the pad force's axle reaction; blade leans 24.8 deg from vertical
+plate: joint line 96.6 mm long; leg under the lower ear 22.0 mm wide where the clamped boss starts; the upper ear is a stub on the full-width base (no separate leg)
+
+--- ISO 4210-6 static brake torque test: 1000 N on a 368 mm arm, 1 min, no cracks ---
+brake torque 368 N m -> 5183 N on the caliper. bolts: lower 2265 N, upper 3008 N
+holes: bearing 100 MPa, ear either side of the hole 61 MPa (if the clamp friction carried nothing)
+worst plate section: 28.0 mm from the cut edge, 22.0 mm wide (one of two legs), under the lower bolt
+    in-plane 31 MPa + plate bending from the rotor offset 118 MPa, shear 25 MPa -> combined 156 MPa. Full-thickness yield needs 79 MPa
+    mild steel S235              yield 235: factor 1.51 at first yield, 2.98 against a permanent bend
+    stainless 304                yield 210: factor 1.35 at first yield, 2.66 against a permanent bend
+    4130 / 25CrMo4, normalised   yield 435: factor 2.80 at first yield, 5.51 against a permanent bend
+lower ear on its own (45 deg load spread): 285 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 176 MPa -> S235 1.34, 304 1.20, 4130 2.48 against a permanent bend
+upper ear on its own (45 deg load spread): 477 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 291 MPa -> S235 0.81, 304 0.72, 4130 1.49 against a permanent bend
+joint to the blade (97 mm, plate section only, fillets ignored): 14 MPa along the plate + 77 MPa plate bending; shear 7 + 33 MPa from twist. Indicative: fillet shear strength is ~200
+blade wall around the tab: 28 MPa average shear in the 0.9 mm wall; 56 N m twisting the blade. NOT calculated: local bending of the thin wall along the joint line
+blade bending just above the tab       (dia 25.4 x 0.9): left  902 MPa (369 N m), right  287 MPa. Yield 700 as supplied (factor 0.78), ~430 next to a brass braze (factor 0.48)
+blade bending mid leg, full diameter   (dia 25.4 x 0.9): left  905 MPa (371 N m), right  562 MPa. Yield 700 as supplied (factor 0.77), ~430 next to a brass braze (factor 0.48)
+blade bending start of the bend        (dia 25.4 x 1.2): left  705 MPa (372 N m), right  561 MPa. Yield 700 as supplied (factor 0.99), ~430 next to a brass braze (factor 0.61)
+
+--- ISO 4210-6 brake mount fatigue: 600 N on the arm x 12000 cycles (about one hard stop each) ---
+brake torque 221 N m -> 3110 N on the caliper. bolts: lower 1359 N, upper 1805 N
+holes: bearing 60 MPa, ear either side of the hole 37 MPa (if the clamp friction carried nothing)
+worst plate section: 28.0 mm from the cut edge, 22.0 mm wide (one of two legs), under the lower bolt
+    in-plane 19 MPa + plate bending from the rotor offset 71 MPa, shear 15 MPa -> combined 93 MPa. Full-thickness yield needs 47 MPa
+    mild steel S235              yield 235: factor 2.52 at first yield, 4.96 against a permanent bend
+    stainless 304                yield 210: factor 2.25 at first yield, 4.43 against a permanent bend
+    4130 / 25CrMo4, normalised   yield 435: factor 4.66 at first yield, 9.18 against a permanent bend
+lower ear on its own (45 deg load spread): 171 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 105 MPa -> S235 2.23, 304 1.99, 4130 4.13 against a permanent bend
+upper ear on its own (45 deg load spread): 286 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 175 MPa -> S235 1.34, 304 1.20, 4130 2.49 against a permanent bend
+joint to the blade (97 mm, plate section only, fillets ignored): 8 MPa along the plate + 46 MPa plate bending; shear 4 + 20 MPa from twist. Indicative: fillet shear strength is ~200
+blade wall around the tab: 17 MPa average shear in the 0.9 mm wall; 34 N m twisting the blade. NOT calculated: local bending of the thin wall along the joint line
+blade bending just above the tab       (dia 25.4 x 0.9): left  541 MPa (222 N m), right  172 MPa. Yield 700 as supplied (factor 1.29), ~430 next to a brass braze (factor 0.79)
+blade bending mid leg, full diameter   (dia 25.4 x 0.9): left  543 MPa (223 N m), right  337 MPa. Yield 700 as supplied (factor 1.29), ~430 next to a brass braze (factor 0.79)
+blade bending start of the bend        (dia 25.4 x 1.2): left  423 MPa (223 N m), right  337 MPa. Yield 700 as supplied (factor 1.65), ~430 next to a brass braze (factor 1.02)
+
+--- hard stop 0.6 g, 75 kg (about where a bike pitches over) ---
+brake torque 155 N m -> 2182 N on the caliper. bolts: lower 954 N, upper 1267 N
+holes: bearing 42 MPa, ear either side of the hole 26 MPa (if the clamp friction carried nothing)
+worst plate section: 28.0 mm from the cut edge, 22.0 mm wide (one of two legs), under the lower bolt
+    in-plane 13 MPa + plate bending from the rotor offset 50 MPa, shear 10 MPa -> combined 66 MPa. Full-thickness yield needs 33 MPa
+    mild steel S235              yield 235: factor 3.59 at first yield, 7.07 against a permanent bend
+    stainless 304                yield 210: factor 3.21 at first yield, 6.31 against a permanent bend
+    4130 / 25CrMo4, normalised   yield 435: factor 6.64 at first yield, 13.08 against a permanent bend
+lower ear on its own (45 deg load spread): 120 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 74 MPa -> S235 3.18, 304 2.84, 4130 5.89 against a permanent bend
+upper ear on its own (45 deg load spread): 201 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 123 MPa -> S235 1.92, 304 1.71, 4130 3.55 against a permanent bend
+joint to the blade (97 mm, plate section only, fillets ignored): 6 MPa along the plate + 33 MPa plate bending; shear 3 + 14 MPa from twist. Indicative: fillet shear strength is ~200
+blade wall around the tab: 12 MPa average shear in the 0.9 mm wall; 24 N m twisting the blade. NOT calculated: local bending of the thin wall along the joint line
+blade bending just above the tab       (dia 25.4 x 0.9): left  332 MPa (136 N m), right   74 MPa. Yield 700 as supplied (factor 2.11), ~430 next to a brass braze (factor 1.29)
+blade bending mid leg, full diameter   (dia 25.4 x 0.9): left  289 MPa (118 N m), right  144 MPa. Yield 700 as supplied (factor 2.42), ~430 next to a brass braze (factor 1.49)
+blade bending start of the bend        (dia 25.4 x 1.2): left  205 MPa (108 N m), right  144 MPa. Yield 700 as supplied (factor 3.42), ~430 next to a brass braze (factor 2.10)
+
+--- hard stop 0.7 g, 75 kg (upper end of measured pitch-over) ---
+brake torque 181 N m -> 2546 N on the caliper. bolts: lower 1113 N, upper 1478 N
+holes: bearing 49 MPa, ear either side of the hole 30 MPa (if the clamp friction carried nothing)
+worst plate section: 28.0 mm from the cut edge, 22.0 mm wide (one of two legs), under the lower bolt
+    in-plane 15 MPa + plate bending from the rotor offset 58 MPa, shear 12 MPa -> combined 76 MPa. Full-thickness yield needs 39 MPa
+    mild steel S235              yield 235: factor 3.07 at first yield, 6.06 against a permanent bend
+    stainless 304                yield 210: factor 2.75 at first yield, 5.41 against a permanent bend
+    4130 / 25CrMo4, normalised   yield 435: factor 5.69 at first yield, 11.21 against a permanent bend
+lower ear on its own (45 deg load spread): 140 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 86 MPa -> S235 2.73, 304 2.44, 4130 5.04 against a permanent bend
+upper ear on its own (45 deg load spread): 234 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 143 MPa -> S235 1.64, 304 1.47, 4130 3.04 against a permanent bend
+joint to the blade (97 mm, plate section only, fillets ignored): 7 MPa along the plate + 38 MPa plate bending; shear 3 + 16 MPa from twist. Indicative: fillet shear strength is ~200
+blade wall around the tab: 14 MPa average shear in the 0.9 mm wall; 28 N m twisting the blade. NOT calculated: local bending of the thin wall along the joint line
+blade bending just above the tab       (dia 25.4 x 0.9): left  396 MPa (162 N m), right   94 MPa. Yield 700 as supplied (factor 1.77), ~430 next to a brass braze (factor 1.09)
+blade bending mid leg, full diameter   (dia 25.4 x 0.9): left  352 MPa (144 N m), right  184 MPa. Yield 700 as supplied (factor 1.99), ~430 next to a brass braze (factor 1.22)
+blade bending start of the bend        (dia 25.4 x 1.2): left  254 MPa (134 N m), right  183 MPa. Yield 700 as supplied (factor 2.76), ~430 next to a brass braze (factor 1.69)
+
+--- extreme: 1.0 g, 75 kg, all weight on the front ---
+brake torque 258 N m -> 3637 N on the caliper. bolts: lower 1590 N, upper 2111 N
+holes: bearing 70 MPa, ear either side of the hole 43 MPa (if the clamp friction carried nothing)
+worst plate section: 28.0 mm from the cut edge, 22.0 mm wide (one of two legs), under the lower bolt
+    in-plane 22 MPa + plate bending from the rotor offset 83 MPa, shear 17 MPa -> combined 109 MPa. Full-thickness yield needs 55 MPa
+    mild steel S235              yield 235: factor 2.15 at first yield, 4.24 against a permanent bend
+    stainless 304                yield 210: factor 1.92 at first yield, 3.79 against a permanent bend
+    4130 / 25CrMo4, normalised   yield 435: factor 3.98 at first yield, 7.85 against a permanent bend
+lower ear on its own (45 deg load spread): 200 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 123 MPa -> S235 1.91, 304 1.70, 4130 3.53 against a permanent bend
+upper ear on its own (45 deg load spread): 334 MPa, 6.5 mm from the hole centre over 13.0 mm width. Full-thickness yield needs 204 MPa -> S235 1.15, 304 1.03, 4130 2.13 against a permanent bend
+joint to the blade (97 mm, plate section only, fillets ignored): 10 MPa along the plate + 54 MPa plate bending; shear 5 + 23 MPa from twist. Indicative: fillet shear strength is ~200
+blade wall around the tab: 20 MPa average shear in the 0.9 mm wall; 40 N m twisting the blade. NOT calculated: local bending of the thin wall along the joint line
+blade bending just above the tab       (dia 25.4 x 0.9): left  585 MPa (240 N m), right  154 MPa. Yield 700 as supplied (factor 1.20), ~430 next to a brass braze (factor 0.73)
+blade bending mid leg, full diameter   (dia 25.4 x 0.9): left  543 MPa (222 N m), right  302 MPa. Yield 700 as supplied (factor 1.29), ~430 next to a brass braze (factor 0.79)
+blade bending start of the bend        (dia 25.4 x 1.2): left  403 MPa (212 N m), right  302 MPa. Yield 700 as supplied (factor 1.74), ~430 next to a brass braze (factor 1.07)
